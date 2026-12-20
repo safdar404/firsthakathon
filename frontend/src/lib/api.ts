@@ -125,7 +125,8 @@ export interface Sample {
   format?: string;
 }
 
-const BASE = (import.meta as any).env?.VITE_API_URL ?? "";
+export const PREFIX: string = (window as any).__NAQSHA_PREFIX__ ?? "";
+const BASE = (import.meta as any).env?.VITE_API_URL ?? PREFIX;
 
 async function req<T>(path: string, init?: RequestInit): Promise<T> {
   const r = await fetch(`${BASE}${path}`, init);

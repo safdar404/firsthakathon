@@ -2,11 +2,20 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      /* Work under any path prefix: "/" locally, "/~/+/" on Streamlit Community Cloud. */
+      (function () {
+        var m = location.pathname.match(/^\/~\/\+(?=\/|$)/);
+        var p = m ? m[0] : "";
+        window.__NAQSHA_PREFIX__ = p;
+        document.write('<base href="' + p + '/" />');
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" href="/favicon.svg" />
+    <link rel="icon" href="./favicon.svg" />
     <title>NaqshaCheck AI · plan pre-scrutiny</title>
-    <script type="module" crossorigin src="/assets/index-hDzEUpGq.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-DoGGabZD.css">
+    <script type="module" crossorigin src="./assets/index-C-2oXda_.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BZa9Fp2q.css">
   </head>
   <body>
     <div id="root"></div>
