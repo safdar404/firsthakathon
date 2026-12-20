@@ -5,7 +5,8 @@
     "description": "35 \u00d7 65 ft plot. The rear wall is 5 ft from the boundary and the ground floor covers about 77% of the plot. The suggested fix moves the rear wall in.",
     "authority": "LDA",
     "declared_marla": 10,
-    "expected": "NON_COMPLIANT"
+    "expected": "NON_COMPLIANT",
+    "format": "dxf"
   },
   {
     "id": "lda-5-marla-compliant",
@@ -13,7 +14,8 @@
     "description": "25 \u00d7 45 ft plot. A typical double-storey house that meets every rule in the demo pack.",
     "authority": "LDA",
     "declared_marla": 5,
-    "expected": "COMPLIANT"
+    "expected": "COMPLIANT",
+    "format": "dxf"
   },
   {
     "id": "lda-1-kanal-height-missing",
@@ -21,7 +23,8 @@
     "description": "50 \u00d7 90 ft plot that meets the setback and coverage rules, but the drawing does not state the building height. It goes to an officer.",
     "authority": "LDA",
     "declared_marla": 20,
-    "expected": "NEEDS_OFFICER_REVIEW"
+    "expected": "NEEDS_OFFICER_REVIEW",
+    "format": "dxf"
   },
   {
     "id": "lda-10-marla-room-issues",
@@ -29,6 +32,16 @@
     "description": "Setbacks and coverage pass, but one bedroom is 7 ft wide, another has no window and the kitchen is too small. These need a redesign.",
     "authority": "LDA",
     "declared_marla": 10,
-    "expected": "NON_COMPLIANT"
+    "expected": "NON_COMPLIANT",
+    "format": "dxf"
+  },
+  {
+    "id": "lda-10-marla-scanned",
+    "title": "10 marla \u00b7 scanned paper plan",
+    "description": "A scan of a hand-dimensioned plan. The Drawing Reader reads it with AI vision (needs an API key); scan results always go to an officer.",
+    "authority": "LDA",
+    "declared_marla": 10,
+    "expected": "NEEDS_OFFICER_REVIEW",
+    "format": "png"
   }
 ]

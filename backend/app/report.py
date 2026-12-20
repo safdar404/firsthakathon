@@ -76,6 +76,9 @@ def build_pdf(sub: dict) -> bytes:
         "Approval is a statutory act performed only by the authority's officer (see sign-off below).", small))
     story.append(Spacer(1, 8))
 
+    if d.get("officer_brief"):
+        story.append(Paragraph(f"<b>Officer brief</b> ({d['officer_brief'].get('engine', '')}): {d['officer_brief']['text']}", body))
+        story.append(Spacer(1, 6))
     m = d.get("measurements") or {}
     if m:
         story.append(Paragraph(
@@ -115,6 +118,12 @@ def build_pdf(sub: dict) -> bytes:
             f"<font color='#b45309'><b>Demo rule values:</b> {', '.join(unv)} use placeholder limits that must be verified against the gazetted regulations.</font>", small))
         story.append(Spacer(1, 6))
 
+    letter = d.get("objection_letter")
+    if letter and letter.get("en"):
+        story.append(Paragraph("<b>Draft objection letter (English)</b>", body))
+        for line in letter["en"].split("\n"):
+            story.append(Paragraph(line.replace("&", "&amp;").replace("<", "&lt;") or "&nbsp;", small))
+        story.append(Spacer(1, 6))
     dec = d.get("decision")
     story.append(Paragraph("<b>Officer sign-off</b>", body))
     if dec:

@@ -17,6 +17,10 @@ PyYAML>=6.0                  # tested 6.0.3 (rule packs)
 # LLM agents (Anthropic / OpenAI-compatible APIs over HTTPS; no vendor SDK needed)
 httpx>=0.27                  # tested 0.29.0
 
+# Scanned plans (vision Drawing Reader): PDF page to image, resizing
+pymupdf>=1.24                # PDF rendering
+pillow>=10.0                 # tested 13.0
+
 # Reports
 reportlab>=4.0               # tested 5.0.1 (pre-scrutiny PDF)
 

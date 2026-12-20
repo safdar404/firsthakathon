@@ -178,3 +178,82 @@ def answer(question: str, lang: str, pack: dict, findings: list[dict], band: dic
             else:
                 lines.append(f"{fct['rule']} [{fct['clause']}]: the limit for this plot is {fct['limit_for_this_plot']}. Your plan: {st}.")
         return {"answer": "\n".join(lines), "citations": cites, "engine": "retrieval"}
+
+
+# ---------------------------------------------------------------- officer brief + objection letter
+def _issue_lines(d: dict) -> list[dict]:
+    fixes = d.get("fixes") or {}
+    return [
+        {"rule": f["title"], "clause": f["clause"], "status": f["status"], "measured": f.get("measured_display"),
+         "allowed": f.get("allowed_display"), "fix": (fixes.get(f["rule_id"]) or {}).get("text"), "base": f.get("base_rule", f["rule_id"])}
+        for f in d.get("findings", []) if f["status"] != "PASS"
+    ]
+
+
+def brief_template(sub: dict, d: dict) -> str:
+    vd = d.get("verdict_detail") or {}
+    m = d.get("measurements") or {}
+    v = (sub.get("verdict") or "").replace("_", " ").lower()
+    parts = [f"Automated pre-scrutiny: {v}."]
+    if m:
+        parts.append(f"Plot {m.get('plot_marla')} marla ({(d.get('band') or {}).get('label', 'band unknown')}), coverage {m.get('coverage_ratio', 0) * 100:.1f}%, FAR {m.get('far', 0):.2f}.")
+    parts.append(f"{vd.get('fail_count', 0)} rule(s) fail and {vd.get('review_count', 0)} need your judgement.")
+    issues = _issue_lines(d)
+    if issues:
+        parts.append("Check first: " + "; ".join(f"{i['rule']} ({i['measured']} vs {i['allowed']})" for i in issues[:3]) + ".")
+    if d.get("fix_validation"):
+        parts.append(f"A corrected layout passes the engine ({d['fix_validation']['verdict_after'].replace('_', ' ').lower()}).")
+    if (d.get("site_check") or {}).get("status") == "NONE":
+        parts.append("No site pin: confirm the site on the satellite view.")
+    rec = {"COMPLIANT": "Recommended: confirm documents and approve.",
+           "NON_COMPLIANT": "Recommended: return with the objection letter unless you have written reasons to override.",
+           "NEEDS_OFFICER_REVIEW": "Recommended: check each flagged item on the drawing before deciding."}.get(sub.get("verdict") or "", "")
+    parts.append(rec)
+    return " ".join(p for p in parts if p)
+
+
+def letter_template(sub: dict, d: dict) -> dict:
+    issues = [i for i in _issue_lines(d) if i["status"] == "FAIL"]
+    en = [f"Subject: Objections to building plan, application {sub['id']}", "",
+          f"Dear {sub.get('applicant') or 'Applicant'},", "",
+          f"The building plan submitted to {sub['authority']} for plot {sub.get('plot_no') or '—'}{', ' + sub['scheme'] if sub.get('scheme') else ''} "
+          "was examined against the building and zoning regulations. It does not comply on the following points:", ""]
+    ur = [f"موضوع: درخواست \u2066{sub['id']}\u2069 کے نقشے پر اعتراضات", "",
+          f"محترم \u2066{sub.get('applicant') or 'درخواست گزار'}\u2069،", "",
+          f"آپ کا جمع کرایا گیا نقشہ \u2066{sub['authority']}\u2069 کے تعمیراتی قواعد کے مطابق جانچا گیا۔ درج ذیل نکات پر نقشہ قواعد کے مطابق نہیں:", ""]
+    for n, i in enumerate(issues, 1):
+        en.append(f"{n}. {i['rule']} ({i['clause']}): measured {i['measured']}, allowed {i['allowed']}." + (f" Required change: {i['fix']}" if i.get("fix") else ""))
+        title_ur = UR_TITLES.get(i["base"], i["rule"])
+        ur.append(f"{n}۔ {title_ur}: ناپا گیا \u2066{i['measured']}\u2069، اجازت \u2066{i['allowed']}\u2069۔")
+    en += ["", "Please revise the drawings accordingly and resubmit. This letter is based on automated pre-scrutiny and is issued subject to the authority officer's decision.", "", f"{sub['authority']} Building Control"]
+    ur += ["", "براہِ کرم نقشے میں یہ تبدیلیاں کر کے دوبارہ جمع کروائیں۔ یہ خط خودکار پری اسکروٹنی پر مبنی ہے اور متعلقہ افسر کے فیصلے سے مشروط ہے۔", "", f"\u2066{sub['authority']}\u2069 بلڈنگ کنٹرول"]
+    return {"en": "\n".join(en), "ur": "\n".join(ur)}
+
+
+def officer_brief(sub: dict, d: dict) -> tuple[str, str]:
+    system = ("Write a 3-4 sentence brief for the building-control officer who must decide this application. "
+              "Use ONLY the facts given. State the pre-scrutiny result, the most important issues with numbers, and a recommended next action. "
+              "Never say the plan is approved; the officer decides.")
+    facts = {"result": sub.get("verdict"), "plot": d.get("measurements", {}).get("plot_marla"), "band": (d.get("band") or {}).get("label"),
+             "issues": _issue_lines(d), "site": (d.get("site_check") or {}).get("detail"), "fix_available": bool(d.get("fix_validation"))}
+    try:
+        text, meta = llm.complete(system, json.dumps(facts, ensure_ascii=False), max_tokens=350)
+        return text.strip(), f"{meta['provider']}:{meta['model']}"
+    except Exception:  # noqa: BLE001
+        return brief_template(sub, d), "template"
+
+
+def objection_letter(sub: dict, d: dict) -> tuple[dict, str]:
+    system = ("Draft a formal objection letter from a Pakistani development authority's building control to the applicant, "
+              "listing each failing rule with clause, measured and allowed values and the required change. Use ONLY the facts. "
+              "State that it is based on automated pre-scrutiny and subject to the officer's decision. "
+              'Reply as JSON: {"en": "letter in English", "ur": "the same letter in Urdu script"}')
+    facts = {"application": sub["id"], "applicant": sub.get("applicant"), "authority": sub["authority"], "plot_no": sub.get("plot_no"),
+             "scheme": sub.get("scheme"), "failing": [i for i in _issue_lines(d) if i["status"] == "FAIL"]}
+    try:
+        text, meta = llm.complete(system, json.dumps(facts, ensure_ascii=False), max_tokens=1600)
+        out = llm.extract_json(text)
+        assert out.get("en") and out.get("ur")
+        return {"en": out["en"], "ur": out["ur"]}, f"{meta['provider']}:{meta['model']}"
+    except Exception:  # noqa: BLE001
+        return letter_template(sub, d), "template"

@@ -43,6 +43,18 @@ export interface AgentEvent {
   detail: string;
   started_at: string;
   ms?: number;
+  called_by?: string;
+}
+
+export interface DesignOption {
+  title: string;
+  rationale: string;
+  valid: boolean;
+  errors: string[];
+  fixed?: string[];
+  still_failing?: string[];
+  new_failures?: string[];
+  verdict_after?: Verdict;
 }
 
 export interface Decision {
@@ -90,6 +102,10 @@ export interface Submission {
     queue?: { lane: string; priority: string; sla_days: number; checklist: string[] };
     decision?: Decision;
     site?: { lat: number; lng: number; rotation: number } | null;
+    officer_brief?: { text: string; engine: string };
+    objection_letter?: { en: string; ur: string; engine: string };
+    design_fixes?: DesignOption[];
+    supervisor?: { mode: "agentic" | "fixed"; model: string | null; safety_net: string[]; turns?: number; fallback_reason?: string };
     site_check?: { status: string; detail: string };
     demo?: boolean;
     pack_id?: string;
@@ -106,6 +122,7 @@ export interface Sample {
   authority: string;
   declared_marla: number;
   expected: Verdict;
+  format?: string;
 }
 
 const BASE = (import.meta as any).env?.VITE_API_URL ?? "";
@@ -129,13 +146,13 @@ const json = (body: unknown): RequestInit => ({ method: "POST", headers: { "Cont
 
 export const api = {
   base: BASE,
-  health: () => req<{ ok: boolean; llm_provider: string; llm_model: string; engine_version: string }>("/api/health"),
+  health: () => req<{ ok: boolean; llm_provider: string; llm_model: string; engine_version: string; supervisor_mode: string }>("/api/health"),
   stats: () => req<any>("/api/stats"),
   samples: () => req<Sample[]>("/api/samples"),
   submissions: () => req<Submission[]>("/api/submissions"),
   submission: (id: string) => req<Submission>(`/api/submissions/${id}`),
   create: (form: FormData) => req<{ id: string }>("/api/submissions", { method: "POST", body: form }),
-  applyFix: (id: string) => req<{ id: string }>(`/api/submissions/${id}/apply-fix`, { method: "POST" }),
+  applyFix: (id: string, option = "geometric") => req<{ id: string }>(`/api/submissions/${id}/apply-fix?option=${option}`, { method: "POST" }),
   decide: (id: string, body: unknown) => req<Submission>(`/api/submissions/${id}/decision`, json(body)),
   chat: (id: string, question: string, lang: string) =>
     req<{ answer: string; citations: { rule_id: string; clause: string; title: string }[]; engine: string }>(`/api/submissions/${id}/chat`, json({ question, lang })),

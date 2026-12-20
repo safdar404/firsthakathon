@@ -39,10 +39,75 @@ def build(name, plot, road, floors, rooms, windows, meta, label=True):
 SAMPLES = []
 
 
-def sample(name, title, description, declared_marla, expected):
+def sample(name, title, description, declared_marla, expected, fmt="dxf"):
     SAMPLES.append(
-        {"id": name, "title": title, "description": description, "authority": "LDA", "declared_marla": declared_marla, "expected": expected}
+        {"id": name, "title": title, "description": description, "authority": "LDA", "declared_marla": declared_marla, "expected": expected, "format": fmt}
     )
+
+
+def scan_png(name):
+    """A 'scanned' paper plan (35 x 65 ft, 10 marla) with written dimensions, for the vision reader."""
+    import random
+
+    from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+    S = 16  # px per foot
+    ox, oy = 190, 120
+    W, H = ox * 2 + 35 * S, oy * 2 + 65 * S + 40
+    img = Image.new("RGB", (W, H), (244, 241, 230))
+    d = ImageDraw.Draw(img)
+    try:
+        f = ImageFont.truetype("DejaVuSans.ttf", 15)
+        fb = ImageFont.truetype("DejaVuSans-Bold.ttf", 18)
+    except OSError:
+        f = fb = ImageFont.load_default()
+    rnd = random.Random(7)
+    P = lambda x, y: (ox + x * S, oy + (65 - y) * S)  # noqa: E731
+    ink = (40, 48, 70)
+
+    def rect(x1, y1, x2, y2, w=2):
+        d.rectangle([P(x1, y2), P(x2, y1)], outline=ink, width=w)
+
+    # plot boundary (dash-dot)
+    for x1, y1, x2, y2 in [(0, 0, 35, 0), (35, 0, 35, 65), (35, 65, 0, 65), (0, 65, 0, 0)]:
+        n = 40
+        for i in range(n):
+            if i % 3 == 2:
+                continue
+            a = P(x1 + (x2 - x1) * i / n, y1 + (y2 - y1) * i / n)
+            b = P(x1 + (x2 - x1) * (i + 0.8) / n, y1 + (y2 - y1) * (i + 0.8) / n)
+            d.line([a, b], fill=ink, width=2)
+    rect(0, 10, 35, 60, 5)  # building
+    rooms = [("CAR PORCH", 0, 10, 12, 26), ("DRAWING ROOM", 12, 10, 35, 26), ("BED ROOM 1", 0, 26, 14, 42), ("BATH", 14, 26, 20, 42),
+             ("STAIR", 20, 26, 26, 42), ("BED ROOM 2", 26, 26, 35, 42), ("KITCHEN", 0, 42, 12, 60), ("TV LOUNGE", 12, 42, 35, 60)]
+    for label, x1, y1, x2, y2 in rooms:
+        rect(x1, y1, x2, y2, 2)
+        cx, cy = P((x1 + x2) / 2, (y1 + y2) / 2)
+        d.text((cx, cy - 10), label, fill=ink, font=f, anchor="mm")
+        d.text((cx, cy + 10), f"{x2 - x1}'x{y2 - y1}'", fill=ink, font=f, anchor="mm")
+    for (x1, y1), (x2, y2) in [((20, 10), (26, 10)), ((0, 30), (0, 35)), ((35, 30), (35, 35)), ((3, 60), (8, 60)), ((20, 60), (28, 60))]:
+        a, b = P(x1, y1), P(x2, y2)
+        d.line([a, b], fill=(250, 250, 250), width=7)
+        d.line([a, b], fill=ink, width=1)
+    # dimensions
+    d.line([P(0, -4), P(35, -4)], fill=ink, width=1)
+    d.text(P(17.5, -6), "35'-0\"", fill=ink, font=fb, anchor="mm")
+    d.line([P(-5, 0), P(-5, 65)], fill=ink, width=1)
+    d.text(P(-6, 32.5), "65'-0\"", fill=ink, font=fb, anchor="rm")
+    d.text(P(37.5, 5), "10'-0\"", fill=ink, font=f, anchor="lm")
+    d.text(P(37.5, 62.5), "5'-0\"", fill=ink, font=f, anchor="lm")
+    d.text(P(17.5, -9.5), "ROAD (30' WIDE)", fill=ink, font=fb, anchor="mm")
+    d.text((ox, 40), "GROUND FLOOR PLAN · 10 MARLA · LDA", fill=ink, font=fb)
+    d.text((ox, 70), "DOUBLE STOREY · HEIGHT 30'-0\"", fill=ink, font=f)
+    # scanner look: slight rotation, blur and speckle
+    img = img.rotate(rnd.uniform(-0.8, 0.8), expand=False, fillcolor=(244, 241, 230), resample=Image.BICUBIC)
+    px = img.load()
+    for _ in range(int(W * H * 0.002)):
+        x, y = rnd.randrange(W), rnd.randrange(H)
+        g = rnd.randint(150, 210)
+        px[x, y] = (g, g, g - 10)
+    img = img.filter(ImageFilter.GaussianBlur(0.6))
+    img.save(OUT / f"{name}.png")
 
 
 def main():
@@ -143,6 +208,16 @@ def main():
         "Setbacks and coverage pass, but one bedroom is 7 ft wide, another has no window and the kitchen is too small. These need a redesign.",
         10,
         "NON_COMPLIANT",
+    )
+
+    scan_png("lda-10-marla-scanned")
+    sample(
+        "lda-10-marla-scanned",
+        "10 marla · scanned paper plan",
+        "A scan of a hand-dimensioned plan. The Drawing Reader reads it with AI vision (needs an API key); scan results always go to an officer.",
+        10,
+        "NEEDS_OFFICER_REVIEW",
+        fmt="png",
     )
 
     (OUT / "samples.json").write_text(json.dumps(SAMPLES, indent=2))

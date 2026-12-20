@@ -3,7 +3,7 @@ import { Link, useLocation, useParams } from "react-router-dom";
 import { ArrowLeft, FileDown, FileText, GitBranch, Loader2, TriangleAlert } from "lucide-react";
 import { api, type Submission } from "../lib/api";
 import PlanSheet from "../components/PlanSheet";
-import { AgentTimeline, AskPanel, DecisionSummary, ExplainPanel, FindingsList, FixCard, OfficerPanel } from "../components/Panels";
+import { AgentTimeline, AskPanel, BriefCard, DecisionSummary, DesignFixes, ExplainPanel, FindingsList, FixCard, LetterCard, OfficerPanel, SupervisorMode } from "../components/Panels";
 import { STATUS_LABEL, VERDICT, VerdictBadge, useRole, when } from "../lib/ui";
 
 type Tab = "findings" | "agents" | "explain" | "ask" | "audit";
@@ -149,6 +149,8 @@ export default function SubmissionView() {
           )}
 
           {!processing && <FixCard sub={sub} />}
+          {!processing && <DesignFixes sub={sub} />}
+          {!processing && <BriefCard sub={sub} />}
           {d.decision ? <DecisionSummary sub={sub} /> : canDecide ? <OfficerPanel sub={sub} onDone={setSub} /> : sub.status === "awaiting_officer" && (
             <p className="border border-dashed border-ink/30 px-4 py-3 text-xs text-ink-soft">Waiting for the authority officer. Switch “Viewing as” to Authority officer in the sidebar to sign off this application.</p>
           )}
@@ -173,8 +175,8 @@ export default function SubmissionView() {
             </div>
             <div className="max-h-[calc(100vh-260px)] overflow-y-auto p-4">
               {tab === "findings" && (processing ? <p className="text-sm text-ink-faint">Findings appear when the Compliance Engine finishes.</p> : <FindingsList findings={findings} fixes={d.fixes} numbers={numbers} selected={selected} onSelect={setSelected} />)}
-              {tab === "agents" && <AgentTimeline events={d.events} live={processing} reveal={fresh} />}
-              {tab === "explain" && <ExplainPanel sub={sub} />}
+              {tab === "agents" && <><SupervisorMode sub={sub} /><AgentTimeline events={d.events} live={processing} reveal={fresh} /></>}
+              {tab === "explain" && <><ExplainPanel sub={sub} /><LetterCard sub={sub} /></>}
               {tab === "ask" && <AskPanel sub={sub} />}
               {tab === "audit" && (
                 <ol className="space-y-2 text-xs">

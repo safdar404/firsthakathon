@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Bot, Calculator, Check, ExternalLink, FileSearch, Loader2, MessageSquareText, Route, Ruler, ScanLine, Send, ShieldCheck, Sparkles, Wand2, X } from "lucide-react";
+import { Bot, BrainCircuit, Calculator, Check, ClipboardCopy, Download, ExternalLink, FileSearch, FileText, LayoutGrid, Loader2, MapPin, MessageSquareText, Route, Ruler, ScanLine, Send, ShieldCheck, Sparkles, Wand2, X } from "lucide-react";
 import { api, type AgentEvent, type Finding, type Submission } from "../lib/api";
 import { FINDING, VERDICT, useRole } from "../lib/ui";
 
@@ -13,6 +13,9 @@ const AGENT_ICON: Record<string, typeof Bot> = {
   "Remediation Agent": Wand2,
   "Explainer Agent": Sparkles,
   "Routing Agent": Route,
+  "Location Agent": MapPin,
+  "Design-Fix Agent": LayoutGrid,
+  "Supervisor Agent": BrainCircuit,
 };
 const KIND: Record<string, string> = {
   deterministic: "Deterministic",
@@ -20,7 +23,32 @@ const KIND: Record<string, string> = {
   planner: "Planner",
   parser: "Parser",
   rules: "Rules",
+  geo: "Geo",
 };
+
+export function SupervisorMode({ sub }: { sub: Submission }) {
+  const sv = sub.data.supervisor;
+  if (!sv) return null;
+  const agentic = sv.mode === "agentic";
+  return (
+    <div className={`mb-4 border-l-2 px-3 py-2 text-xs ${agentic ? "border-kashi bg-kashi-soft/40" : "border-rule bg-raised/40"}`}>
+      <div className="flex items-center gap-2 font-semibold">
+        <BrainCircuit size={14} className={agentic ? "text-kashi" : "text-ink-faint"} />
+        {agentic ? `Agentic: Claude (${sv.model}) chose each step` : "Fixed workflow"}
+        {agentic && sv.turns ? <span className="font-normal text-ink-faint">· {sv.turns} turns</span> : null}
+      </div>
+      <p className="mt-0.5 text-ink-soft">
+        {agentic
+          ? sv.safety_net.length
+            ? `Guardrails ran ${sv.safety_net.length} step(s) the agent skipped: ${sv.safety_net.join(", ")}.`
+            : "Every mandatory step was called by the agent; guardrails had nothing to add."
+          : sv.fallback_reason
+            ? `Claude was unreachable, so the fixed workflow ran (${sv.fallback_reason.slice(0, 80)}).`
+            : "Add an Anthropic API key to let the Supervisor Agent plan the steps itself."}
+      </p>
+    </div>
+  );
+}
 
 export function AgentTimeline({ events, live, reveal }: { events: AgentEvent[]; live: boolean; reveal: boolean }) {
   const [shown, setShown] = useState(reveal ? 0 : events.length);
@@ -37,6 +65,15 @@ export function AgentTimeline({ events, live, reveal }: { events: AgentEvent[]; 
         const Icon = AGENT_ICON[e.agent] ?? Bot;
         const running = e.status === "running";
         const engine = e.agent === "Compliance Engine";
+        if (e.title === "Decides the next step") {
+          return (
+            <li key={i} className="relative flex gap-3 pb-4 last:pb-0">
+              {i < list.length - 1 && <span className="absolute left-[15px] top-8 h-[calc(100%-28px)] w-px bg-rule" />}
+              <span className="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-kashi/60 bg-kashi-soft text-kashi"><BrainCircuit size={15} /></span>
+              <p className="min-w-0 pt-1.5 text-xs italic leading-relaxed text-kashi">“{e.detail}”</p>
+            </li>
+          );
+        }
         return (
           <li key={i} className="relative flex gap-3 pb-5 last:pb-0">
             {i < list.length - 1 && <span className="absolute left-[15px] top-8 h-[calc(100%-28px)] w-px bg-rule" />}
@@ -52,6 +89,7 @@ export function AgentTimeline({ events, live, reveal }: { events: AgentEvent[]; 
               </div>
               <p className="text-xs text-ink-soft">{e.title}</p>
               {e.detail && <p className="mt-1 text-xs leading-relaxed text-ink">{e.detail}</p>}
+              {e.called_by && e.called_by.startsWith("Supervisor Agent (") && <p className="mt-0.5 text-[11px] text-ink-faint">called by the Supervisor Agent</p>}
             </div>
           </li>
         );
@@ -342,3 +380,103 @@ export function DecisionSummary({ sub }: { sub: Submission }) {
 
 export const AskIcon = MessageSquareText;
 export const LinkIcon = ExternalLink;
+
+
+/* ---------------------------------------------------------------- officer brief */
+export function BriefCard({ sub }: { sub: Submission }) {
+  const b = sub.data.officer_brief;
+  if (!b) return null;
+  return (
+    <section className="border border-cyan/30 bg-cyan-soft/30 p-4">
+      <div className="flex items-center gap-2">
+        <BrainCircuit size={16} className="text-cyan" />
+        <h3 className="text-sm font-semibold">Brief for the officer</h3>
+        <span className="ml-auto text-[11px] text-ink-faint">{b.engine === "template" ? "template" : b.engine}</span>
+      </div>
+      <p className="mt-2 text-sm leading-relaxed">{b.text}</p>
+    </section>
+  );
+}
+
+/* ---------------------------------------------------------------- objection letter */
+export function LetterCard({ sub }: { sub: Submission }) {
+  const l = sub.data.objection_letter;
+  const [lang, setLang] = useState<"en" | "ur">("en");
+  const [copied, setCopied] = useState(false);
+  if (!l) return null;
+  const text = l[lang];
+  const copy = async () => { try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { /* clipboard blocked */ } };
+  const download = () => {
+    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `${sub.id}-objection-letter-${lang}.txt`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+  return (
+    <section className="mt-6 border-t border-rule pt-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <FileText size={15} className="text-red" />
+        <h3 className="text-sm font-semibold">Draft objection letter</h3>
+        <div className="ml-auto flex items-center gap-1">
+          <button onClick={() => setLang("en")} className={`rounded-[2px] px-2 py-1 text-xs font-semibold ${lang === "en" ? "bg-kashi text-film" : "text-ink-soft hover:bg-raised"}`}>English</button>
+          <button onClick={() => setLang("ur")} className={`rounded-[2px] px-2 py-1 text-xs font-semibold ${lang === "ur" ? "bg-kashi text-film" : "text-ink-soft hover:bg-raised"}`}>اردو</button>
+        </div>
+      </div>
+      <p className="mt-1 text-[11px] text-ink-faint">Drafted by {l.engine === "template" ? "offline templates" : l.engine}. The officer reviews it before it is sent.</p>
+      <pre className={`mt-3 max-h-80 overflow-auto whitespace-pre-wrap border border-rule bg-film p-3 text-xs leading-relaxed ${lang === "ur" ? "urdu text-[14px]" : "font-sans"}`}>{text}</pre>
+      <div className="mt-2 flex gap-2">
+        <button className="btn-line px-2.5 py-1 text-xs" onClick={copy}><ClipboardCopy size={13} />{copied ? "Copied" : "Copy"}</button>
+        <button className="btn-line px-2.5 py-1 text-xs" onClick={download}><Download size={13} />Download .txt</button>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------------------------------------------------------- AI design fixes */
+export function DesignFixes({ sub }: { sub: Submission }) {
+  const nav = useNavigate();
+  const [busy, setBusy] = useState<number | null>(null);
+  const opts = sub.data.design_fixes ?? [];
+  if (!opts.length) return null;
+  const apply = async (i: number) => {
+    setBusy(i);
+    try { const r = await api.applyFix(sub.id, `design-${i}`); nav(`/submissions/${r.id}`, { state: { fresh: true } }); } finally { setBusy(null); }
+  };
+  return (
+    <section className="border border-cyan/40 bg-sheet p-4">
+      <div className="flex items-start gap-3">
+        <LayoutGrid size={18} className="mt-0.5 shrink-0 text-cyan" />
+        <div className="flex-1">
+          <h3 className="text-sm font-semibold">Design changes proposed by the Design-Fix Agent</h3>
+          <p className="mt-1 text-xs text-ink-soft">The AI suggests room changes; the Compliance Engine re-checks each one. Only options that fix problems without breaking any other rule can be applied.</p>
+          <ul className="mt-3 space-y-3">
+            {opts.map((o, i) => (
+              <li key={i} className={`border p-3 ${o.valid ? "border-kashi/50 bg-kashi-soft/30" : "border-rule opacity-80"}`}>
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <span className="text-sm font-semibold">{o.title}</span>
+                  <span className={`text-xs font-semibold ${o.valid ? "text-kashi" : "text-red"}`}>{o.valid ? `Passes the engine · fixes ${o.fixed?.length ?? 0}` : "Rejected by the engine"}</span>
+                </div>
+                {o.rationale && <p className="mt-1 text-xs text-ink-soft">{o.rationale}</p>}
+                {!o.valid && (
+                  <p className="mt-1 text-xs text-red">
+                    {o.errors.length ? o.errors.slice(0, 3).join("; ") : o.new_failures?.length ? `Would break: ${o.new_failures.join(", ")}` : "Did not fix any failing rule."}
+                  </p>
+                )}
+                {o.valid && (
+                  <div className="mt-2 flex flex-wrap items-center gap-3">
+                    <button className="btn-ink px-3 py-1.5 text-xs" disabled={busy !== null} onClick={() => apply(i)}>
+                      {busy === i ? <Loader2 size={13} className="animate-spin" /> : <Wand2 size={13} />}Apply and re-check
+                    </button>
+                    <span className="text-[11px] text-ink-faint">Result after change: {o.verdict_after ? VERDICT[o.verdict_after].label : "—"}{o.still_failing?.length ? ` · ${o.still_failing.length} still failing` : ""}</span>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  );
+}

@@ -27,18 +27,28 @@ Approving a "needs review" plan requires a recorded check on every flagged item.
 
 Satellite tiles load from `server.arcgisonline.com` in the browser; no API key is needed.
 
+## What's new in v3: AI in every layer except the verdict
+
+- **The supervisor is Claude, using tools.** With an Anthropic key, Claude decides which specialist agent to call next. Its reasoning appears in the Agents timeline, and it writes the officer brief and the objection letter. Guardrails apply: each tool checks its prerequisites (no routing before the engine has run), only the compliance engine sets the result, and a safety net runs any mandatory step Claude skips and logs it. Without a key, the same tools run as a fixed workflow.
+- **Vision Drawing Reader.** Scanned plans (PNG/JPG) and PDFs are read by a vision model into the same plan graph as DXF files. A scan can never be auto-rejected: every "fail" read from a scan becomes "likely fail", and the plan goes to an officer. Try the sample "10 marla · scanned paper plan".
+- **Design-Fix Agent.** For room problems (too narrow, too small, no window), Claude proposes design changes such as moving a shared wall, enlarging a room or adding a window. The engine re-checks each one, rejects any that overlaps rooms or breaks another rule, and offers only valid options as "Apply and re-check".
+- **Officer brief and objection letter** (English and Urdu), also included in the PDF report.
+
 ## Why the AI does not decide
 
 | Layer | Uses an LLM? | Job |
 | --- | --- | --- |
-| Drawing Reader, Geometry Agent | No | DXF to plan graph in feet; Shapely measurements |
+| Supervisor Agent | **Yes (Claude tool use)** | Chooses the next agent, writes the officer brief and the objection letter; guardrails and a safety net enforce the mandatory steps |
+| Drawing Reader | DXF: no · **scans: yes (vision)** | DXF or scan → plan graph in feet; scan results always go to officer review |
+| Geometry Agent | No | Shapely measurements |
 | **Compliance Engine** | **No** | Coded rules → PASS / FAIL / UNSURE → verdict. Same input + same rule-pack version = same result |
 | Remediation Agent | No (search + geometry) | Smallest change that passes, re-checked by the engine before it is offered |
+| Design-Fix Agent | **Yes** | Proposes room-level design changes; each is re-checked by the engine and offered only if it fixes something and breaks nothing |
 | Explainer Agent | Yes | English and Urdu explanation, grounded in findings; cannot change the verdict |
 | Rules Assistant | Yes (RAG over rule pack) | Answers questions with clause citations |
 | Rule Extraction Agent | Yes | Legal text → **draft** rules; a town planner verifies before publishing a new pack version |
 | Location Agent | No | Pin inside the authority's area? Distance from the centre; outside → officer review |
-| Supervisor + Intake + Routing | Rules | Plans the path, picks the pack, routes to the officer queue |
+| Intake + Routing | Rules | Picks the rule pack, routes to the officer queue |
 
 With no API key, every LLM step falls back to deterministic templates and the demo still works.
 
@@ -65,7 +75,7 @@ pip install -r requirements.txt && cd backend && uvicorn app.main:app --reload -
 cd frontend && npm install && npm run dev      # http://localhost:5173 (proxies /api to :8000)
 ```
 
-**Tests:** `cd backend && python -m pytest -q` checks the verdicts for the sample plans, that repeated
+**Tests:** `cd backend && python -m pytest -q` (10 tests; the agent tests use scripted Claude replies, so no key or network is needed) checks the verdicts for the sample plans, that repeated
 runs give identical results, that the fix passes with no new failures, the officer rules, the audit
 chain, the PDF report, the chat citations and rule extraction.
 

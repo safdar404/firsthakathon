@@ -91,7 +91,7 @@ export default function NewCheck() {
             )}
             <button type="button" className="btn-line mt-4" onClick={() => input.current?.click()}>Choose file</button>
             <input ref={input} type="file" accept=".dxf,.pdf,.png,.jpg,.jpeg,.json" className="sr-only" onChange={(e) => pickFile(e.target.files?.[0])} />
-            <p className="mt-3 max-w-md text-xs text-ink-faint">DXF files are measured automatically. Scans and PDFs go to an officer with the file attached, because measuring them is not yet reliable enough.</p>
+            <p className="mt-3 max-w-md text-xs text-ink-faint">DXF files are measured exactly. Scans and PDFs are read by AI vision when an API key is set; anything read from a scan always goes to an officer to confirm.</p>
           </div>
 
           <h2 className="mt-8 text-base font-bold">Or use a sample LDA plan</h2>
@@ -101,10 +101,13 @@ export default function NewCheck() {
                 className={`border bg-sheet p-4 text-left transition-colors ${sample === s.id ? "border-kashi ring-1 ring-kashi" : "border-rule hover:border-kashi/60"}`}>
                 <div className="flex items-start justify-between gap-2">
                   <span className="text-sm font-semibold">{s.title}</span>
-                  <a href={`${api.base}/api/samples/${s.id}.dxf`} onClick={(e) => e.stopPropagation()} className="text-ink-faint hover:text-cyan" aria-label={`Download ${s.title} DXF`}><Download size={15} /></a>
+                  <a href={`${api.base}/api/samples/${s.id}.${s.format ?? "dxf"}`} onClick={(e) => e.stopPropagation()} className="text-ink-faint hover:text-cyan" aria-label={`Download ${s.title}`}><Download size={15} /></a>
                 </div>
                 <p className="mt-1.5 text-xs leading-relaxed text-ink-soft">{s.description}</p>
-                <div className="mt-3 flex items-center gap-2 text-[11px] text-ink-faint">Expected result <VerdictBadge v={s.expected} /></div>
+                <div className="mt-3 flex items-center gap-2 text-[11px] text-ink-faint">
+                  <span className="rounded-[2px] bg-raised px-1.5 py-0.5 font-semibold uppercase text-ink-soft">{s.format ?? "dxf"}</span>
+                  Expected result <VerdictBadge v={s.expected} />
+                </div>
               </button>
             ))}
           </div>

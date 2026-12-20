@@ -31,7 +31,7 @@ function Mark() {
 
 function Sidebar({ onNav }: { onNav?: () => void }) {
   const { role, setRole } = useRole();
-  const [sys, setSys] = useState<{ llm_provider: string; llm_model: string; engine_version: string } | null>(null);
+  const [sys, setSys] = useState<{ llm_provider: string; llm_model: string; engine_version: string; supervisor_mode: string } | null>(null);
   useEffect(() => { api.health().then(setSys).catch(() => setSys(null)); }, []);
   return (
     <div className="flex h-full flex-col">
@@ -62,6 +62,7 @@ function Sidebar({ onNav }: { onNav?: () => void }) {
         <dl className="space-y-1 text-[11px] text-ink-faint">
           <div className="flex justify-between"><dt>Verdict engine</dt><dd className="text-ink-soft">deterministic v{sys?.engine_version ?? "—"}</dd></div>
           <div className="flex justify-between"><dt>Language model</dt><dd className="text-ink-soft">{sys ? (sys.llm_provider === "none" ? "offline templates" : sys.llm_model) : "—"}</dd></div>
+          <div className="flex justify-between"><dt>Supervisor</dt><dd className={sys?.supervisor_mode === "agentic" ? "font-semibold text-kashi" : "text-ink-soft"}>{sys ? (sys.supervisor_mode === "agentic" ? "agentic (tool use)" : "fixed workflow") : "—"}</dd></div>
         </dl>
       </div>
     </div>

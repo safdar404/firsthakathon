@@ -78,12 +78,20 @@ def samples():
     return json.loads((SAMPLES / "samples.json").read_text())
 
 
-@app.get("/api/samples/{sid}.dxf")
-def sample_file(sid: str):
-    p = SAMPLES / f"{Path(sid).name}.dxf"
-    if not p.exists():
+def _sample_path(sid: str) -> Path | None:
+    for ext in (".dxf", ".png", ".jpg", ".pdf"):
+        p = SAMPLES / f"{Path(sid).name}{ext}"
+        if p.exists():
+            return p
+    return None
+
+
+@app.get("/api/samples/{sid}.{ext}")
+def sample_file(sid: str, ext: str):
+    p = _sample_path(sid)
+    if not p:
         raise HTTPException(404, "sample not found")
-    return FileResponse(p, media_type="application/dxf", filename=p.name)
+    return FileResponse(p, filename=p.name)
 
 
 # ------------------------------------------------------------------ submissions
@@ -115,8 +123,8 @@ async def create_submission(
     file: Optional[UploadFile] = File(None),
 ):
     if sample_id:
-        p = SAMPLES / f"{Path(sample_id).name}.dxf"
-        if not p.exists():
+        p = _sample_path(sample_id)
+        if not p:
             raise HTTPException(404, "sample not found")
         raw, name = p.read_bytes(), p.name
     elif file is not None:
@@ -158,11 +166,24 @@ def get_submission(sid: str):
 
 
 @app.post("/api/submissions/{sid}/apply-fix")
-def apply_fix(sid: str, background: BackgroundTasks):
+def apply_fix(sid: str, background: BackgroundTasks, option: str = "geometric"):
     s = store.get_submission(sid)
-    if not s or not s["data"].get("fixed_plan"):
+    if not s:
+        raise HTTPException(404, "not found")
+    if option == "geometric":
+        plan = s["data"].get("fixed_plan")
+        label = "geometric fix"
+    elif option.startswith("design-"):
+        opts = s["data"].get("design_fixes") or []
+        i = int(option.split("-", 1)[1]) if option.split("-", 1)[1].isdigit() else -1
+        if not (0 <= i < len(opts)) or not opts[i].get("valid"):
+            raise HTTPException(400, "That design option is not available or did not pass the engine re-check")
+        plan = opts[i]["plan"]
+        label = f"design option: {opts[i]['title']}"
+    else:
+        raise HTTPException(400, "option must be geometric or design-N")
+    if not plan:
         raise HTTPException(400, "No automatic fix available for this submission")
-    plan = s["data"]["fixed_plan"]
     raw = json.dumps(plan).encode()
     sub = _new_submission(
         applicant=s["applicant"], authority=s["authority"], scheme=s["scheme"], plot_no=s["plot_no"], declared_marla=s["declared_marla"],
@@ -172,7 +193,7 @@ def apply_fix(sid: str, background: BackgroundTasks):
     if s["data"].get("site"):
         sub["data"]["site"] = s["data"]["site"]
     store.save_submission(sub)
-    store.audit("FIX_APPLIED", s["applicant"] or "Applicant", "applicant", sub["id"], {"from": sid, "changes": s["data"].get("changes")})
+    store.audit("FIX_APPLIED", s["applicant"] or "Applicant", "applicant", sub["id"], {"from": sid, "fix": label, "changes": s["data"].get("changes") if option == "geometric" else None})
     background.add_task(orchestrator.run, sub["id"], None, plan)
     return {"id": sub["id"]}
 
@@ -331,7 +352,7 @@ def demo_seed():
     """Creates labelled demo applications across Pakistan so the dashboard and globe have activity."""
     import random
 
-    samples_list = json.loads((SAMPLES / "samples.json").read_text())
+    samples_list = [x for x in json.loads((SAMPLES / "samples.json").read_text()) if x.get("format", "dxf") == "dxf"]
     created = []
     rnd = random.Random()
     for i, (auth, scheme, la, lo) in enumerate(DEMO_SITES):
