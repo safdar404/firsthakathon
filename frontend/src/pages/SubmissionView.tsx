@@ -119,6 +119,7 @@ export default function SubmissionView() {
               decision={d.decision}
               site={d.site ?? null}
               siteCheck={d.site_check}
+              authority={sub.authority}
               onSaveSite={async (st) => { const r = await api.setSite(sub.id, { ...st, actor: role === "officer" ? name || "Officer" : "Applicant" }); setSub(r); }}
               titleBlock={{
                 id: sub.id,

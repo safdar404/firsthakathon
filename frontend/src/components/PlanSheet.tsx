@@ -3,6 +3,7 @@ import { Crosshair, Map as MapIcon, PencilRuler, RotateCw, Save } from "lucide-r
 import type { Decision, Finding, Plan, Pt } from "../lib/api";
 import { ft } from "../lib/ui";
 import SatelliteMap, { type Site } from "./SatelliteMap";
+import { AUTHORITY_CENTER, SCHEMES } from "../lib/places";
 
 type Props = {
   plan: Plan;
@@ -17,6 +18,7 @@ type Props = {
   site?: Site | null;
   siteCheck?: { status: string; detail: string };
   onSaveSite?: (s: Site) => Promise<void>;
+  authority?: string;
 };
 
 const centroid = (poly: Pt[]): Pt => {
@@ -33,7 +35,7 @@ const centroid = (poly: Pt[]): Pt => {
   return [cx / (3 * a), cy / (3 * a)];
 };
 
-export default function PlanSheet({ plan, findings, numbers, selected, onSelect, fixedPlan, measurements, titleBlock, decision, site, siteCheck, onSaveSite }: Props) {
+export default function PlanSheet({ plan, findings, numbers, selected, onSelect, fixedPlan, measurements, titleBlock, decision, site, siteCheck, onSaveSite, authority = "LDA" }: Props) {
   const [view, setView] = useState<"drawing" | "satellite">("drawing");
   const [draft, setDraft] = useState<Site | null>(site ?? null);
   const [saving, setSaving] = useState(false);
@@ -122,6 +124,13 @@ export default function PlanSheet({ plan, findings, numbers, selected, onSelect,
         </div>}
         {view === "satellite" && (
           <div className="ml-auto flex flex-wrap items-center gap-3 text-ink-soft">
+            <select aria-label="Place the plot in a scheme" className="field w-auto py-1 text-xs" value="" onChange={(e) => {
+              const sc = SCHEMES.find((x) => x.name === e.target.value);
+              if (sc) setDraft({ lat: sc.lat, lng: sc.lng, rotation: draft?.rotation ?? 0 });
+            }}>
+              <option value="" disabled>{draft ? "Move to a scheme" : "Place in a scheme"}</option>
+              {SCHEMES.map((x) => <option key={x.name} value={x.name}>{x.name}</option>)}
+            </select>
             {draft ? (
               <>
                 <label className="flex items-center gap-2"><RotateCw size={13} />Rotate drawing
@@ -130,17 +139,24 @@ export default function PlanSheet({ plan, findings, numbers, selected, onSelect,
                 </label>
                 {onSaveSite && <button onClick={save} disabled={!dirty || saving} className="btn-ink px-2.5 py-1 text-xs"><Save size={13} />Save alignment</button>}
               </>
-            ) : <span className="flex items-center gap-1.5 text-ochre"><Crosshair size={13} />No site pin yet. Click the map to place the plot.</span>}
+            ) : <span className="flex items-center gap-1.5 text-ochre"><Crosshair size={13} />No site pin yet: click the plot's spot on the map</span>}
           </div>
         )}
       </div>
 
       {view === "satellite" && (
         <div className="relative m-3 overflow-hidden border border-rule">
-          <SatelliteMap site={draft} plan={plan} findings={findings} fixedPlan={fixedPlan} pick onChange={(s) => setDraft(s)} height="min(62vh, 620px)" />
+          <SatelliteMap site={draft} plan={plan} findings={findings} fixedPlan={fixedPlan} pick onChange={(s) => setDraft(s)} height="min(62vh, 620px)" fallbackCenter={AUTHORITY_CENTER[authority] ?? AUTHORITY_CENTER.LDA} />
+          {!draft && (
+            <div className="pointer-events-none absolute inset-x-0 top-4 z-[500] flex justify-center">
+              <div className="rounded-[4px] border border-ochre/60 bg-film/90 px-4 py-2 text-sm font-semibold text-ochre backdrop-blur">
+                This application has no site pin. Click the plot's location, or choose a scheme above.
+              </div>
+            </div>
+          )}
           <div className="pointer-events-none absolute bottom-3 left-3 max-w-sm rounded-[4px] border border-rule bg-film/90 px-3 py-2 text-xs backdrop-blur">
             <div className="font-semibold">{siteCheck ? (siteCheck.status === "PASS" ? "Site inside the authority area" : siteCheck.status === "NONE" ? "Site not given" : "Check the site location") : "Site location"}</div>
-            <div className="mt-0.5 text-ink-soft">{siteCheck?.detail ?? "Drag the pin or click the map, rotate the drawing to match the road, then save."}</div>
+            <div className="mt-0.5 text-ink-soft">{draft && !site ? "Pin placed. Rotate the drawing to match the road, then press Save alignment." : siteCheck?.detail ?? "Drag the pin or click the map, rotate the drawing to match the road, then save."}</div>
             {draft && <div className="mt-1 text-ink-faint">{draft.lat.toFixed(5)}, {draft.lng.toFixed(5)} · drawing drawn to scale</div>}
             {savedMsg && <div className="mt-1 font-semibold text-kashi">{savedMsg}</div>}
           </div>

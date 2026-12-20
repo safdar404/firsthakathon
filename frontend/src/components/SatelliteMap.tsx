@@ -13,6 +13,7 @@ type Props = {
   onChange?: (s: Site) => void;
   height?: number | string;
   showFixed?: boolean;
+  fallbackCenter?: [number, number]; // where to open when there is no pin yet
 };
 
 const IMAGERY = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
@@ -44,7 +45,7 @@ export function projector(plan: Plan, site: Site) {
   };
 }
 
-export default function SatelliteMap({ site, plan, findings = [], fixedPlan, pick, onChange, height = 520, showFixed = true }: Props) {
+export default function SatelliteMap({ site, plan, findings = [], fixedPlan, pick, onChange, height = 520, showFixed = true, fallbackCenter }: Props) {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const overlay = useRef<L.LayerGroup | null>(null);
@@ -56,7 +57,7 @@ export default function SatelliteMap({ site, plan, findings = [], fixedPlan, pic
   siteRef.current = site;
 
   useEffect(() => {
-    const m = L.map(el.current!, { zoomControl: true, attributionControl: true, maxZoom: 21 }).setView(site ? [site.lat, site.lng] : PAKISTAN, site ? 18 : 5);
+    const m = L.map(el.current!, { zoomControl: true, attributionControl: true, maxZoom: 21 }).setView(site ? [site.lat, site.lng] : fallbackCenter ?? PAKISTAN, site ? 18 : fallbackCenter ? 12 : 5);
     L.tileLayer(IMAGERY, { maxNativeZoom: 19, maxZoom: 21, attribution: "Imagery © Esri, Maxar, Earthstar Geographics" }).addTo(m);
     L.tileLayer(LABELS, { maxNativeZoom: 19, maxZoom: 21, opacity: 0.85 }).addTo(m);
     overlay.current = L.layerGroup().addTo(m);
@@ -68,6 +69,11 @@ export default function SatelliteMap({ site, plan, findings = [], fixedPlan, pic
     ro.observe(el.current!);
     return () => { ro.disconnect(); m.remove(); map.current = null; };
   }, []);
+
+  // no pin yet: follow the authority's city
+  useEffect(() => {
+    if (!site && fallbackCenter && map.current) map.current.setView(fallbackCenter, 12);
+  }, [fallbackCenter?.[0], fallbackCenter?.[1]]);
 
   // pin
   useEffect(() => {

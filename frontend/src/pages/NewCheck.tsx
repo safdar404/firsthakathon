@@ -2,6 +2,7 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Download, FileUp, Loader2, MapPin, Play } from "lucide-react";
 import SatelliteMap, { type Site } from "../components/SatelliteMap";
+import { AUTHORITY_CENTER, SCHEMES } from "../lib/places";
 import { api, type Sample } from "../lib/api";
 import { VerdictBadge } from "../lib/ui";
 import { PageHeader } from "./Desk";
@@ -14,18 +15,6 @@ const AUTHORITIES = [
   { id: "MDA", label: "MDA · Multan (LDA demo rules, officer review)", ready: true },
 ];
 
-const SCHEMES: { name: string; authority: string; lat: number; lng: number }[] = [
-  { name: "Johar Town", authority: "LDA", lat: 31.4697, lng: 74.2728 },
-  { name: "DHA Phase 6", authority: "LDA", lat: 31.472, lng: 74.457 },
-  { name: "Bahria Town Lahore", authority: "LDA", lat: 31.37, lng: 74.185 },
-  { name: "Gulberg III", authority: "LDA", lat: 31.512, lng: 74.345 },
-  { name: "Model Town", authority: "LDA", lat: 31.483, lng: 74.326 },
-  { name: "Wapda Town", authority: "LDA", lat: 31.43, lng: 74.265 },
-  { name: "F-11, Islamabad", authority: "CDA", lat: 33.683, lng: 72.988 },
-  { name: "Madina Town, Faisalabad", authority: "FDA", lat: 31.43, lng: 73.11 },
-  { name: "Satellite Town, Rawalpindi", authority: "RDA", lat: 33.638, lng: 73.07 },
-  { name: "Gulgasht, Multan", authority: "MDA", lat: 30.22, lng: 71.48 },
-];
 
 const LAYERS: [string, string][] = [
   ["PLOT", "closed polyline: plot boundary"],
@@ -136,7 +125,7 @@ export default function NewCheck() {
             <div className="text-xs text-ink-soft">{site ? <>Pin at <span className="font-semibold text-ink">{site.lat.toFixed(5)}, {site.lng.toFixed(5)}</span> <button type="button" className="ml-2 text-red hover:underline" onClick={() => setSite(null)}>Clear</button></> : "No pin yet: click the map"}</div>
           </div>
           <div className="mt-3 overflow-hidden border border-rule">
-            <SatelliteMap site={site} pick onChange={setSite} height={340} />
+            <SatelliteMap site={site} pick onChange={setSite} height={340} fallbackCenter={AUTHORITY_CENTER[form.authority]} />
           </div>
 
           <details className="mt-8 border-t border-rule pt-4 text-sm">
