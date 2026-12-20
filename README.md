@@ -101,6 +101,30 @@ Put keys in `.env` (local runs load it automatically) or in your host's secret s
 
 ## Deploy
 
+### Streamlit Community Cloud (Streamlit edition)
+
+`streamlit_app.py` runs the same rule engine, agents, audit trail and help desk in a single Streamlit app. No FastAPI server or Node build is needed.
+
+1. Go to share.streamlit.io and sign in with GitHub.
+2. Click **Create app**, choose **Deploy a public app from GitHub**, and fill in: repository `safdar404/firsthakathon`, branch `main`, main file `streamlit_app.py`.
+3. Under **Advanced settings**, choose Python 3.12 and paste your keys into **Secrets**:
+   ```toml
+   ANTHROPIC_API_KEY = "sk-ant-..."
+   # optional: voice input (Whisper speech-to-text)
+   OPENAI_API_KEY = "sk-..."
+   ```
+4. Click **Deploy**.
+
+To run it locally: `pip install -r requirements.txt`, then `streamlit run streamlit_app.py`.
+
+Differences from the React app:
+- The dashboard shows an arc map instead of the 3D globe.
+- Read-aloud uses a 🔊 button.
+- Voice questions need `OPENAI_API_KEY`.
+- On Streamlit Cloud the SQLite database is reset whenever the app restarts. Click "Add demo applications" to refill it.
+
+### Other hosts
+
 - **Render:** push to GitHub → New → Blueprint → this repo (`render.yaml`). Add an LLM key as a secret if you want one.
 - **Any Docker host** (Railway, Fly.io, a VPS): build the `Dockerfile`, expose port 8000, mount `/data` for the SQLite database.
 - To split the frontend onto Vercel or Netlify, set `VITE_API_URL` to the API URL at build time.

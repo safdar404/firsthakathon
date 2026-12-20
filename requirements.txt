@@ -24,5 +24,10 @@ pillow>=10.0                 # tested 13.0
 # Reports
 reportlab>=4.0               # tested 5.0.1 (pre-scrutiny PDF)
 
+# Streamlit edition (streamlit_app.py): Streamlit Community Cloud installs from this file
+streamlit>=1.40              # tested 1.68.0
+folium>=0.17                 # tested 1.0.0 (satellite map)
+streamlit-folium>=0.22       # tested 0.28.1
+
 # Tests
 pytest>=8.0                  # tested 9.1.1
