@@ -369,6 +369,79 @@ def demo_seed():
     return {"created": created}
 
 
+# ------------------------------------------------------------------ live help desk
+class HelpMsg(BaseModel):
+    role: str
+    content: str
+
+
+class HelpChat(BaseModel):
+    messages: list[HelpMsg] = Field(min_length=1, max_length=40)
+    lang: str = "en"
+
+
+@app.post("/api/help/chat")
+def help_chat(body: HelpChat):
+    from .agents import helpdesk
+
+    msgs = [m.model_dump() for m in body.messages]
+    out = helpdesk.chat(msgs, "ur" if body.lang == "ur" else "en")
+    store.audit("HELP_QUESTION", "Live Help Agent", "agent", None,
+                {"question": msgs[-1]["content"][:200], "engine": out["engine"], "actions": [a["type"] for a in out["actions"]]})
+    return out
+
+
+class TicketIn(BaseModel):
+    name: str = Field(min_length=2, max_length=80)
+    contact: str = Field(min_length=5, max_length=120)
+    description: str = Field(min_length=10, max_length=2000)
+    category: str = "other"
+    application_id: str = ""
+    lang: str = "en"
+
+
+@app.post("/api/help/tickets")
+def create_ticket(body: TicketIn):
+    from .agents import helpdesk
+
+    return helpdesk.create_ticket(body.name, body.contact, body.description, body.category, body.application_id, channel="form", lang=body.lang)
+
+
+@app.get("/api/help/tickets")
+def list_tickets():
+    return store.list_tickets()
+
+
+@app.get("/api/help/tickets/{tid}")
+def get_ticket(tid: str):
+    t = store.get_ticket(tid.upper())
+    if not t:
+        raise HTTPException(404, "ticket not found")
+    return {k: v for k, v in t.items() if k != "contact"}  # public view hides contact details
+
+
+class TicketUpdate(BaseModel):
+    status: str
+    officer: str = Field(min_length=3)
+    note: str = ""
+
+
+@app.post("/api/help/tickets/{tid}/status")
+def update_ticket(tid: str, body: TicketUpdate):
+    t = store.get_ticket(tid)
+    if not t:
+        raise HTTPException(404, "ticket not found")
+    if body.status not in ("open", "in_progress", "resolved"):
+        raise HTTPException(400, "status must be open, in_progress or resolved")
+    if body.status == "resolved" and len(body.note.strip()) < 5:
+        raise HTTPException(422, "Write a short resolution note")
+    t["status"] = body.status
+    t["history"].append({"at": store.now(), "status": body.status, "by": body.officer, "note": body.note.strip()[:1000]})
+    store.save_ticket(t)
+    store.audit("COMPLAINT_UPDATED", body.officer, "officer", t.get("application_id") or None, {"ticket": tid, "status": body.status, "note": body.note[:200]})
+    return t
+
+
 # ------------------------------------------------------------------ audit
 @app.get("/api/audit")
 def audit(submission_id: Optional[str] = None, limit: int = 300):

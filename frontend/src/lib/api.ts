@@ -159,6 +159,12 @@ export const api = {
   activity: () => req<{ points: { id: string; lat: number; lng: number; verdict: Verdict | null; status: string; authority: string; scheme: string; created_at: string }[]; events: any[]; avg_ms: number | null }>("/api/activity"),
   seed: () => req<{ created: string[] }>("/api/demo/seed", { method: "POST" }),
   setSite: (id: string, body: { lat: number; lng: number; rotation: number; actor: string }) => req<Submission>(`/api/submissions/${id}/site`, json(body)),
+  helpChat: (messages: { role: string; content: string }[], lang: string) =>
+    req<{ reply: string; actions: any[]; citations: { rule: string; clause: string }[]; engine: string }>("/api/help/chat", json({ messages, lang })),
+  createTicket: (body: unknown) => req<any>("/api/help/tickets", json(body)),
+  tickets: () => req<any[]>("/api/help/tickets"),
+  ticket: (id: string) => req<any>(`/api/help/tickets/${encodeURIComponent(id.toUpperCase())}`),
+  updateTicket: (id: string, body: unknown) => req<any>(`/api/help/tickets/${id}/status`, json(body)),
   audit: (sid?: string) => req<any[]>(`/api/audit${sid ? `?submission_id=${sid}` : ""}`),
   verify: () => req<{ valid: boolean; checked: number; head?: string; broken_at_seq?: number }>("/api/audit/verify"),
   rulepacks: () => req<any[]>("/api/rulepacks"),

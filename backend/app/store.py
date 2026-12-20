@@ -31,6 +31,9 @@ CREATE TABLE IF NOT EXISTS audit (
 CREATE TABLE IF NOT EXISTS packs (
   id TEXT, version TEXT, created_at TEXT, data TEXT, PRIMARY KEY (id, version)
 );
+CREATE TABLE IF NOT EXISTS tickets (
+  id TEXT PRIMARY KEY, created_at TEXT, updated_at TEXT, status TEXT, data TEXT
+);
 CREATE TABLE IF NOT EXISTS drafts (
   id TEXT PRIMARY KEY, created_at TEXT, pack_id TEXT, status TEXT, data TEXT
 );
@@ -191,3 +194,22 @@ def list_drafts() -> list[dict]:
 def get_draft(did: str) -> dict | None:
     r = _one("SELECT data FROM drafts WHERE id = ?", (did,))
     return json.loads(r["data"]) if r else None
+
+
+# ---------------------------------------------------------------- help desk tickets
+def save_ticket(t: dict) -> None:
+    with _lock:
+        _conn.execute(
+            "INSERT OR REPLACE INTO tickets (id, created_at, updated_at, status, data) VALUES (?,?,?,?,?)",
+            (t["id"], t["created_at"], now(), t["status"], json.dumps(t)),
+        )
+        _conn.commit()
+
+
+def get_ticket(tid: str) -> dict | None:
+    r = _one("SELECT data FROM tickets WHERE id = ?", (tid,))
+    return json.loads(r["data"]) if r else None
+
+
+def list_tickets() -> list[dict]:
+    return [json.loads(r["data"]) for r in _all("SELECT data FROM tickets ORDER BY created_at DESC")]

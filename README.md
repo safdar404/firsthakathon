@@ -27,6 +27,14 @@ Approving a "needs review" plan requires a recorded check on every flagged item.
 
 Satellite tiles load from `server.arcgisonline.com` in the browser; no API key is needed.
 
+## Live help for visitors (text and voice)
+
+A **Live help** button on every page opens an AI assistant:
+- **Ask by typing or speaking**, in English or Urdu. Voice input and read-aloud replies use the browser's built-in speech features (Chrome or Edge recommended, no extra key). For Urdu read-aloud, the device needs an Urdu voice installed.
+- **What it can do.** With an Anthropic key, Claude answers using tools: it looks up an application by its NC- number, searches the rule pack (giving the limit for the visitor's plot size), explains how the app works, and **registers complaints** with a reference number (HD-…). It never approves plans or invents fees, laws or deadlines. Without a key, offline answers cover the same ground.
+- **Complaint form** and a **"check a complaint"** lookup are in the same panel.
+- **Help desk page for officers:** open, in progress and resolved complaints with history. Resolving requires a note to the visitor, and every update is written to the audit trail.
+
 ## What's new in v3: AI in every layer except the verdict
 
 - **The supervisor is Claude, using tools.** With an Anthropic key, Claude decides which specialist agent to call next. Its reasoning appears in the Agents timeline, and it writes the officer brief and the objection letter. Guardrails apply: each tool checks its prerequisites (no routing before the engine has run), only the compliance engine sets the result, and a safety net runs any mandatory step Claude skips and logs it. Without a key, the same tools run as a fixed workflow.

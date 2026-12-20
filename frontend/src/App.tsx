@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { NavLink, Route, Routes } from "react-router-dom";
-import { BookOpenCheck, FilePlus2, Inbox, LayoutList, Menu, ScrollText, X } from "lucide-react";
+import { BookOpenCheck, FilePlus2, Headset, Inbox, LayoutList, Menu, ScrollText, X } from "lucide-react";
 import { api } from "./lib/api";
 import { RoleProvider, useRole, type Role } from "./lib/ui";
 import Desk from "./pages/Desk";
@@ -9,11 +9,14 @@ import SubmissionView from "./pages/SubmissionView";
 import Queue from "./pages/Queue";
 import Audit from "./pages/Audit";
 import Rules from "./pages/Rules";
+import HelpDesk from "./pages/HelpDesk";
+import HelpWidget from "./components/HelpWidget";
 
 const NAV = [
   { to: "/", label: "Applications", icon: LayoutList, end: true },
   { to: "/new", label: "New check", icon: FilePlus2 },
   { to: "/queue", label: "Officer queue", icon: Inbox },
+  { to: "/helpdesk", label: "Help desk", icon: Headset },
   { to: "/audit", label: "Audit trail", icon: ScrollText },
   { to: "/rules", label: "Rule packs", icon: BookOpenCheck },
 ];
@@ -94,8 +97,10 @@ function Shell() {
           <Route path="/queue" element={<Queue />} />
           <Route path="/audit" element={<Audit />} />
           <Route path="/rules" element={<Rules />} />
+          <Route path="/helpdesk" element={<HelpDesk />} />
         </Routes>
       </main>
+      <HelpWidget />
     </div>
   );
 }
