@@ -1,4 +1,4 @@
-"""NaqshaCheck AI entry point for Streamlit Community Cloud.
+"""ArchiLens entry point for Streamlit Community Cloud.
 
 `streamlit run streamlit_app.py` sees the FastAPI `app` below and serves it
 directly, so the Streamlit URL runs exactly the same React frontend and FastAPI
@@ -36,7 +36,7 @@ for secrets_file in (ROOT / ".streamlit" / "secrets.toml", Path.home() / ".strea
 
 from fastapi import FastAPI  # noqa: E402
 
-from app.main import app as naqsha_app, lifespan  # noqa: E402
+from app.main import app as archilens_app, lifespan  # noqa: E402
 
-app = FastAPI(title="NaqshaCheck AI", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
-app.mount("/", naqsha_app)
+app = FastAPI(title="ArchiLens", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+app.mount("/", archilens_app)

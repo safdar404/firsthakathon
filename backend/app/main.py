@@ -1,4 +1,4 @@
-"""NaqshaCheck AI — HTTP API (FastAPI). Also serves the built frontend for one-container deploys."""
+"""ArchiLens — HTTP API (FastAPI). Also serves the built frontend for one-container deploys."""
 from __future__ import annotations
 
 import copy
@@ -50,7 +50,7 @@ async def lifespan(_app):
     yield
 
 
-app = FastAPI(title="NaqshaCheck AI", version="1.0.0", lifespan=lifespan,
+app = FastAPI(title="ArchiLens", version="1.0.0", lifespan=lifespan,
               description="Agentic pre-scrutiny of house plans against Pakistani building regulations.")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
@@ -97,7 +97,7 @@ def sample_file(sid: str, ext: str):
 # ------------------------------------------------------------------ submissions
 def _new_submission(**kw) -> dict:
     return {
-        "id": store.new_id("NC"),
+        "id": store.new_id("AL"),
         "created_at": store.now(),
         "status": "processing",
         "verdict": None,

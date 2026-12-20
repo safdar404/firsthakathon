@@ -1,7 +1,7 @@
 # Render.com blueprint: New > Blueprint > pick this repo.
 services:
   - type: web
-    name: naqshacheck
+    name: archilens
     runtime: docker
     plan: free
     healthCheckPath: /api/health

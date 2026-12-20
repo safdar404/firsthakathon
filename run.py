@@ -1,6 +1,6 @@
-"""NaqshaCheck AI: the main file to run.
+"""ArchiLens: the main file to run.
 
-    python run.py          (or press F5 in VS Code: "Run NaqshaCheck")
+    python run.py          (or press F5 in VS Code: "Run ArchiLens")
 
 Starts the API and, if the frontend has been built (cd frontend && npm install && npm run build),
 the full web app at http://localhost:8000. API docs: http://localhost:8000/docs
@@ -29,7 +29,7 @@ def main() -> None:
     port = int(os.getenv("PORT") or 8000)
     ui = (ROOT / "frontend" / "dist" / "index.html").exists()
     prov = llm.provider()
-    print("\n  NaqshaCheck AI")
+    print("\n  ArchiLens")
     print(f"  Web app : http://localhost:{port}" + ("" if ui else "   (UI not built yet: cd frontend && npm install && npm run build)"))
     print(f"  API docs: http://localhost:{port}/docs")
     print(f"  LLM     : {prov} ({llm.model_name()})" + ("   (no key: using built-in templates)" if prov == "none" else ""))

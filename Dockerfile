@@ -8,7 +8,7 @@ RUN npm run build
 
 FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
-    NAQSHA_DB=/data/naqsha.db FRONTEND_DIST=/app/frontend/dist PORT=8000
+    ARCHILENS_DB=/data/archilens.db FRONTEND_DIST=/app/frontend/dist PORT=8000
 WORKDIR /app/backend
 COPY requirements.txt /app/requirements.txt
 RUN pip install --no-cache-dir -r /app/requirements.txt

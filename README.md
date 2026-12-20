@@ -1,4 +1,4 @@
-# NaqshaCheck AI
+# ArchiLens
 
 Agentic pre-scrutiny of house plans against Pakistani building regulations (LDA first).
 Upload a DXF, and a team of agents reads, measures, checks and explains it. A **deterministic
@@ -31,7 +31,7 @@ Satellite tiles load from `server.arcgisonline.com` in the browser; no API key i
 
 A **Live help** button on every page opens an AI assistant:
 - **Ask by typing or speaking**, in English or Urdu. Voice input and read-aloud replies use the browser's built-in speech features (Chrome or Edge recommended, no extra key). For Urdu read-aloud, the device needs an Urdu voice installed.
-- **What it can do.** With an Anthropic key, Claude answers using tools: it looks up an application by its NC- number, searches the rule pack (giving the limit for the visitor's plot size), explains how the app works, and **registers complaints** with a reference number (HD-…). It never approves plans or invents fees, laws or deadlines. Without a key, offline answers cover the same ground.
+- **What it can do.** With an Anthropic key, Claude answers using tools: it looks up an application by its AL- number, searches the rule pack (giving the limit for the visitor's plot size), explains how the app works, and **registers complaints** with a reference number (HD-…). It never approves plans or invents fees, laws or deadlines. Without a key, offline answers cover the same ground.
 - **Complaint form** and a **"check a complaint"** lookup are in the same panel.
 - **Help desk page for officers:** open, in progress and resolved complaints with history. Resolving requires a note to the visitor, and every update is written to the audit trail.
 
@@ -73,7 +73,7 @@ docker compose up --build   # open http://localhost:8000
 py -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
-Copy `.env.example` to `.env` and paste your key after `ANTHROPIC_API_KEY=`. Press **F5 → Run NaqshaCheck** (the main file is `run.py`) and open http://localhost:8000/docs. For the full UI, build it once: `cd frontend; npm install; npm run build`, then press F5 again.
+Copy `.env.example` to `.env` and paste your key after `ANTHROPIC_API_KEY=`. Press **F5 → Run ArchiLens** (the main file is `run.py`) and open http://localhost:8000/docs. For the full UI, build it once: `cd frontend; npm install; npm run build`, then press F5 again.
 
 **Development (hot reload):**
 ```bash

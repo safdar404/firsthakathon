@@ -1,7 +1,7 @@
 import os
 import tempfile
 
-os.environ["NAQSHA_DB"] = os.path.join(tempfile.mkdtemp(), "test.db")
+os.environ["ARCHILENS_DB"] = os.path.join(tempfile.mkdtemp(), "test.db")
 os.environ["LLM_PROVIDER"] = "none"  # tests never call a paid LLM, even if .env has a key
 
 from fastapi.testclient import TestClient  # noqa: E402

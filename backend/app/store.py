@@ -11,7 +11,7 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
-DB_PATH = Path(os.getenv("NAQSHA_DB") or Path(__file__).resolve().parent.parent / "data" / "naqsha.db")
+DB_PATH = Path(os.getenv("ARCHILENS_DB") or Path(__file__).resolve().parent.parent / "data" / "archilens.db")
 DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 _lock = threading.RLock()
 _conn = sqlite3.connect(DB_PATH, check_same_thread=False)

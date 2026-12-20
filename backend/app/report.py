@@ -64,7 +64,7 @@ def build_pdf(sub: dict) -> bytes:
     small = ParagraphStyle("s", parent=body, fontSize=7.5, leading=10, textColor=colors.HexColor("#475569"))
     story = []
     label, col = VERDICT_LABEL.get(sub["verdict"] or "", ("Pending", colors.grey))
-    story.append(Paragraph("<b>NaqshaCheck AI · Automated pre-scrutiny report</b>", ParagraphStyle("t", parent=ss["Title"], fontSize=15, alignment=0)))
+    story.append(Paragraph("<b>ArchiLens · Automated pre-scrutiny report</b>", ParagraphStyle("t", parent=ss["Title"], fontSize=15, alignment=0)))
     story.append(Paragraph(f"Application {sub['id']} (revision {sub['revision']}) · {sub['authority']} · {sub['scheme'] or '—'} · plot {sub['plot_no'] or '—'}", small))
     story.append(Spacer(1, 6))
     vt = Table([[Paragraph(f"<font color='white'><b>Pre-scrutiny result: {label}</b></font>", body)]], colWidths=[174 * mm])

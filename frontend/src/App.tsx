@@ -41,7 +41,7 @@ function Sidebar({ onNav }: { onNav?: () => void }) {
       <div className="flex items-center gap-2.5 px-5 py-5">
         <Mark />
         <div>
-          <div className="display text-[16px] font-bold leading-none">Naqsha<span className="text-kashi">Check</span></div>
+          <div className="display text-[16px] font-bold leading-none">Archi<span className="text-kashi">Lens</span></div>
           <div className="mt-1 text-[11px] text-ink-faint">Plan pre-scrutiny for Pakistan</div>
         </div>
       </div>
@@ -78,7 +78,7 @@ function Shell() {
     <div className="min-h-screen lg:grid lg:grid-cols-[248px_1fr]">
       <aside className="sticky top-0 hidden h-screen border-r border-rule bg-sheet lg:block"><Sidebar /></aside>
       <header className="flex items-center justify-between border-b border-rule bg-sheet px-4 py-3 lg:hidden">
-        <div className="flex items-center gap-2"><Mark /><span className="display font-bold">Naqsha<span className="text-kashi">Check</span></span></div>
+        <div className="flex items-center gap-2"><Mark /><span className="display font-bold">Archi<span className="text-kashi">Lens</span></span></div>
         <button onClick={() => setOpen(true)} className="btn-line px-2 py-1.5" aria-label="Open menu"><Menu size={18} /></button>
       </header>
       {open && (

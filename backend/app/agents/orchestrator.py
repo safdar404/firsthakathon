@@ -325,7 +325,7 @@ def _tool_specs() -> list[dict]:
 
 
 SUPERVISOR_SYSTEM = (
-    "You are the Supervisor Agent of NaqshaCheck, an automated pre-scrutiny system for house plans in Pakistan. "
+    "You are the Supervisor Agent of ArchiLens, an automated pre-scrutiny system for house plans in Pakistan. "
     "Run the application end to end by calling tools: intake, location, read the drawing, measure, run the compliance engine, "
     "find fixes when something fails or is unsure, explain the result, write the officer brief, draft an objection letter only when the "
     "result is NON_COMPLIANT, and finally route to the officer. Think briefly before each call (one sentence). "

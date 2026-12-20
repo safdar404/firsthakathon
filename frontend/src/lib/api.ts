@@ -125,7 +125,7 @@ export interface Sample {
   format?: string;
 }
 
-export const PREFIX: string = (window as any).__NAQSHA_PREFIX__ ?? "";
+export const PREFIX: string = (window as any).__ARCHILENS_PREFIX__ ?? "";
 const BASE = (import.meta as any).env?.VITE_API_URL ?? PREFIX;
 
 async function req<T>(path: string, init?: RequestInit): Promise<T> {

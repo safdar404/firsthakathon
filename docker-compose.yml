@@ -5,7 +5,7 @@ services:
     env_file:
       - path: .env
         required: false
-    volumes: ["naqsha-data:/data"]
+    volumes: ["archilens-data:/data"]
     restart: unless-stopped
 volumes:
-  naqsha-data:
+  archilens-data:

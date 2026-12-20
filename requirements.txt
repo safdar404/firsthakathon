@@ -1,4 +1,4 @@
-# NaqshaCheck AI backend (Python 3.11+). Install from the repo root:
+# ArchiLens backend (Python 3.11+). Install from the repo root:
 #   pip install -r requirements.txt
 # Versions in comments are the ones the test suite last passed with.
 

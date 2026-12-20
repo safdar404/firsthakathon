@@ -14,8 +14,8 @@ const canSpeak = typeof window !== "undefined" && "speechSynthesis" in window;
 const isUrdu = (t: string) => /[\u0600-\u06FF]/.test(t);
 
 const GREETING: Record<Lang, string> = {
-  en: "Assalam-o-alaikum! I'm the NaqshaCheck assistant. Ask me about your application, the building rules, or tell me about a problem and I'll register a complaint. You can type or press the mic and speak.",
-  ur: "السلام علیکم! میں نقشہ چیک کا اسسٹنٹ ہوں۔ اپنی درخواست، تعمیراتی قواعد کے بارے میں پوچھیں یا مسئلہ بتائیں، میں شکایت درج کر دوں گا۔ لکھیں یا مائیک دبا کر بولیں۔",
+  en: "Assalam-o-alaikum! I'm the ArchiLens assistant. Ask me about your application, the building rules, or tell me about a problem and I'll register a complaint. You can type or press the mic and speak.",
+  ur: "السلام علیکم! میں آرکی لینز کا اسسٹنٹ ہوں۔ اپنی درخواست، تعمیراتی قواعد کے بارے میں پوچھیں یا مسئلہ بتائیں، میں شکایت درج کر دوں گا۔ لکھیں یا مائیک دبا کر بولیں۔",
 };
 const CHIPS: Record<Lang, string[]> = {
   en: ["How do I check my plan?", "What is the rear space for 10 marla?", "What does 'needs officer review' mean?", "I want to file a complaint"],
@@ -129,7 +129,7 @@ export default function HelpWidget() {
           <header className="flex items-center gap-3 border-b border-rule bg-raised/60 px-4 py-3">
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-kashi text-film"><Headset size={18} /></span>
             <div className="min-w-0 flex-1">
-              <div className="text-sm font-bold">NaqshaCheck live help</div>
+              <div className="text-sm font-bold">ArchiLens live help</div>
               <div className="flex items-center gap-1.5 text-[11px] text-kashi"><span className="h-1.5 w-1.5 rounded-full bg-kashi" />AI assistant · text and voice</div>
             </div>
             <div className="flex rounded-[4px] border border-rule p-0.5 text-xs" role="group" aria-label="Language">
@@ -250,7 +250,7 @@ function ComplaintForm({ lang }: { lang: Lang }) {
             <div><label className="label" htmlFor="c-c">{ur ? "فون یا ای میل" : "Phone or email"}</label><input id="c-c" className="field" dir="ltr" value={f.contact} onChange={(e) => setF({ ...f, contact: e.target.value })} required minLength={5} /></div>
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <div><label className="label" htmlFor="c-a">{ur ? "درخواست نمبر (اختیاری)" : "Application no. (optional)"}</label><input id="c-a" className="field" dir="ltr" placeholder="NC-…" value={f.application_id} onChange={(e) => setF({ ...f, application_id: e.target.value })} /></div>
+            <div><label className="label" htmlFor="c-a">{ur ? "درخواست نمبر (اختیاری)" : "Application no. (optional)"}</label><input id="c-a" className="field" dir="ltr" placeholder="AL-…" value={f.application_id} onChange={(e) => setF({ ...f, application_id: e.target.value })} /></div>
             <div>
               <label className="label" htmlFor="c-k">{ur ? "قسم" : "Type"}</label>
               <select id="c-k" className="field" value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })}>

@@ -22,8 +22,8 @@ FAQ = {
     "non_compliant": ("My plan is non-compliant. What now?",
                       "Open your application and read each finding. If a 'suggested fix' or a design option is shown, press 'Apply and re-check' to get a corrected revision, or ask your architect to revise the drawing and submit it again. The officer can also return the plan with an objection letter.",
                       "اپنی درخواست کھولیں اور ہر نکتہ پڑھیں۔ اگر ‘suggested fix’ دیا گیا ہے تو ‘Apply and re-check’ دبائیں، یا اپنے آرکیٹیکٹ سے نقشہ درست کروا کر دوبارہ جمع کروائیں۔"),
-    "approval": ("Does NaqshaCheck approve my plan?",
-                 "No. NaqshaCheck is an automated pre-scrutiny tool. Building-plan approval is a statutory decision made only by the authority's officer, who approves or returns every application.",
+    "approval": ("Does ArchiLens approve my plan?",
+                 "No. ArchiLens is an automated pre-scrutiny tool. Building-plan approval is a statutory decision made only by the authority's officer, who approves or returns every application.",
                  "نہیں۔ یہ خودکار پری اسکروٹنی ہے۔ نقشے کی منظوری صرف متعلقہ اتھارٹی کا افسر دیتا ہے۔"),
     "timeline": ("How long does the officer take?",
                  "In this system the officer queue targets 3 working days for compliant plans, 5 for plans needing review and 7 for plans with objections. These are the app's queue targets, not legal deadlines; the authority's own procedures apply.",
@@ -54,7 +54,7 @@ KEYWORDS = {
     "privacy": ["privacy", "data", "safe", "secure", "محفوظ"],
 }
 
-APP_ID = re.compile(r"\bNC-[0-9A-F]{8}\b", re.I)
+APP_ID = re.compile(r"\b(?:AL|NC)-[0-9A-F]{8}\b", re.I)
 
 
 # ---------------------------------------------------------------- tools
@@ -121,13 +121,13 @@ def create_ticket(name: str, contact: str, description: str, category: str = "ot
 
 TOOLS = {
     "lookup_application": (lambda a: tool_lookup_application(a.get("application_id", "")),
-                           "Look up an application by its number (format NC-XXXXXXXX): status, result, issues, fixes, officer decision.",
+                           "Look up an application by its number (format AL-XXXXXXXX): status, result, issues, fixes, officer decision.",
                            {"application_id": {"type": "string"}}, ["application_id"]),
     "search_rules": (lambda a: tool_search_rules(a.get("query", ""), a.get("plot_marla")),
                      "Search the building rules (coverage, FAR, front/rear/side space, height, storeys, room sizes, windows). Give plot_marla to get the limit for that plot size.",
                      {"query": {"type": "string"}, "plot_marla": {"type": "number"}}, ["query"]),
     "app_guide": (lambda a: tool_app_guide(a.get("topic", "")),
-                  f"How to use NaqshaCheck. Topics: {', '.join(FAQ)}.",
+                  f"How to use ArchiLens. Topics: {', '.join(FAQ)}.",
                   {"topic": {"type": "string", "enum": list(FAQ)}}, ["topic"]),
     "file_complaint": (lambda a: tool_file_complaint(a.get("name", ""), a.get("contact", ""), a.get("description", ""), a.get("category", "other"),
                                                      a.get("application_id", ""), a.get("lang", "en")),
@@ -144,7 +144,7 @@ def _specs():
 
 
 SYSTEM = (
-    "You are the live help assistant of NaqshaCheck, an automated pre-scrutiny service for house plans in Pakistan "
+    "You are the live help assistant of ArchiLens, an automated pre-scrutiny service for house plans in Pakistan "
     "(Lahore Development Authority rules first). Help visitors: explain how to use the app and what results mean, look up "
     "their application, answer rule questions with the clause, and register complaints. "
     "Use the tools for facts; never invent fees, laws, phone numbers, deadlines or rule values. Never say a plan is approved "
@@ -229,8 +229,8 @@ def _fallback(messages: list[dict], lang: str) -> dict:
         _, en, urtxt = FAQ[best]
         extra = (" You can also use the 'File a complaint' form below." if not ur else " آپ نیچے ‘شکایت درج کریں’ فارم بھی استعمال کر سکتے ہیں۔") if best == "complaint" else ""
         return {"reply": (urtxt if ur else en) + extra, "actions": [], "citations": [], "engine": "offline"}
-    return {"reply": ("I can explain results, look up an application (give its NC- number), answer rule questions, or register a complaint. What do you need?"
-                      if not ur else "میں نتائج سمجھا سکتا ہوں، درخواست کی حالت بتا سکتا ہوں (NC- نمبر دیں)، قواعد بتا سکتا ہوں یا شکایت درج کر سکتا ہوں۔"),
+    return {"reply": ("I can explain results, look up an application (give its AL- number), answer rule questions, or register a complaint. What do you need?"
+                      if not ur else "میں نتائج سمجھا سکتا ہوں، درخواست کی حالت بتا سکتا ہوں (AL- نمبر دیں)، قواعد بتا سکتا ہوں یا شکایت درج کر سکتا ہوں۔"),
             "actions": [], "citations": [], "engine": "offline"}
 
 
