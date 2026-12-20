@@ -101,27 +101,19 @@ Put keys in `.env` (local runs load it automatically) or in your host's secret s
 
 ## Deploy
 
-### Streamlit Community Cloud (Streamlit edition)
+### Streamlit Community Cloud
 
-`streamlit_app.py` runs the same rule engine, agents, audit trail and help desk in a single Streamlit app. No FastAPI server or Node build is needed.
+`streamlit_app.py` defines the FastAPI `app`, and `streamlit run` serves it directly (Streamlit 1.68+). The Streamlit URL therefore runs **exactly the same React frontend and FastAPI backend** as `python run.py` on localhost:8000: the same globe, satellite view, agents, voice help desk and officer sign-off. The built frontend (`frontend/dist`) is committed so Streamlit Cloud needs no Node build. After changing frontend code, run `npm run build` in `frontend/` and commit `dist`.
 
-1. Go to share.streamlit.io and sign in with GitHub.
-2. Click **Create app**, choose **Deploy a public app from GitHub**, and fill in: repository `safdar404/firsthakathon`, branch `main`, main file `streamlit_app.py`.
-3. Under **Advanced settings**, choose Python 3.12 and paste your keys into **Secrets**:
+1. Go to share.streamlit.io, click **Create app**, choose repository `safdar404/firsthakathon`, branch `main`, main file `streamlit_app.py`.
+2. Under **Advanced settings**, choose Python 3.12 and add secrets:
    ```toml
    ANTHROPIC_API_KEY = "sk-ant-..."
-   # optional: voice input (Whisper speech-to-text)
-   OPENAI_API_KEY = "sk-..."
+   OPENAI_API_KEY = "sk-..."   # optional
    ```
-4. Click **Deploy**.
+3. Click **Deploy**. Every push to `main` redeploys it.
 
-To run it locally: `pip install -r requirements.txt`, then `streamlit run streamlit_app.py`.
-
-Differences from the React app:
-- The dashboard shows an arc map instead of the 3D globe.
-- Read-aloud uses a 🔊 button.
-- Voice questions need `OPENAI_API_KEY`.
-- On Streamlit Cloud the SQLite database is reset whenever the app restarts. Click "Add demo applications" to refill it.
+The SQLite database on Streamlit Cloud resets when the app restarts. Click "Add demo applications" to refill it.
 
 ### Other hosts
 
