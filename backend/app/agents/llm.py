@@ -31,9 +31,9 @@ def provider() -> str:
 def model_name() -> str:
     p = provider()
     if p == "anthropic":
-        return os.getenv("ANTHROPIC_MODEL", "claude-sonnet-5-5")
+        return os.getenv("ANTHROPIC_MODEL") or "claude-sonnet-5-5"
     if p == "openai":
-        return os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+        return os.getenv("OPENAI_MODEL") or "gpt-4o-mini"
     return "offline-templates"
 
 
@@ -61,7 +61,7 @@ def complete(system: str, user: str, max_tokens: int = 900, temperature: float =
             r.raise_for_status()
             text = "".join(b.get("text", "") for b in r.json()["content"])
         elif p == "openai":
-            base = os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1")
+            base = os.getenv("OPENAI_BASE_URL") or "https://api.openai.com/v1"
             r = httpx.post(
                 f"{base}/chat/completions",
                 headers={"Authorization": f"Bearer {os.environ['OPENAI_API_KEY']}"},

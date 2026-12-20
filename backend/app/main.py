@@ -15,16 +15,23 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import store
-from .agents import language, orchestrator, rule_extractor
-from .report import build_pdf, plan_to_dxf
-from .rules.engine import load_builtin_packs
+from dotenv import load_dotenv
+
+# Load keys from .env (repo root or backend/) before anything reads the environment.
+for _env in (Path(__file__).resolve().parents[2] / ".env", Path(__file__).resolve().parents[1] / ".env"):
+    if _env.exists():
+        load_dotenv(_env, override=False)
+
+from . import store  # noqa: E402
+from .agents import language, orchestrator, rule_extractor  # noqa: E402
+from .report import build_pdf, plan_to_dxf  # noqa: E402
+from .rules.engine import load_builtin_packs  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent
 SAMPLES = ROOT / "samples"
 UPLOADS = store.DB_PATH.parent / "uploads"
 UPLOADS.mkdir(parents=True, exist_ok=True)
-FRONTEND = Path(os.getenv("FRONTEND_DIST", ROOT.parent.parent / "frontend" / "dist"))
+FRONTEND = Path(os.getenv("FRONTEND_DIST") or ROOT.parent.parent / "frontend" / "dist")
 
 def seed() -> None:
     for p in load_builtin_packs():

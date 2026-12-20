@@ -46,14 +46,14 @@ With no API key, every LLM step falls back to deterministic templates and the de
 
 **Docker (one container, UI + API):**
 ```bash
-cp .env.example .env        # optional: add ANTHROPIC_API_KEY or OPENAI_API_KEY
+cp .env.example .env        # optional: add ANTHROPIC_API_KEY or OPENAI_API_KEY (see "API keys" below)
 docker compose up --build   # open http://localhost:8000
 ```
 
 **Development (hot reload):**
 ```bash
 # terminal 1
-cd backend && pip install -r requirements.txt && uvicorn app.main:app --reload --port 8000
+pip install -r requirements.txt && cd backend && uvicorn app.main:app --reload --port 8000
 # terminal 2
 cd frontend && npm install && npm run dev      # http://localhost:5173 (proxies /api to :8000)
 ```
@@ -61,6 +61,18 @@ cd frontend && npm install && npm run dev      # http://localhost:5173 (proxies 
 **Tests:** `cd backend && python -m pytest -q` checks the verdicts for the sample plans, that repeated
 runs give identical results, that the fix passes with no new failures, the officer rules, the audit
 chain, the PDF report, the chat citations and rule extraction.
+
+## API keys
+
+**None are required.** Without a key, the AI text steps use built-in English/Urdu templates. The verdict never uses an LLM, so it is the same either way.
+
+| Key | Needed for | Where to get it |
+| --- | --- | --- |
+| `ANTHROPIC_API_KEY` **or** `OPENAI_API_KEY` (one is enough) | Explainer Agent (EN/UR), Rules Assistant (visitor Q&A with citations), Rule Extraction Agent | console.anthropic.com · platform.openai.com |
+| `OPENAI_BASE_URL` + `OPENAI_MODEL` | Optional: use any OpenAI-compatible provider (Groq, Together, OpenRouter, local) with its key in `OPENAI_API_KEY` | your provider's console |
+| none | Satellite imagery (Esri World Imagery), globe, geometry, rules engine, audit trail, PDF | — |
+
+Put keys in `.env` (local runs load it automatically) or in your host's secret settings (Render: Environment → add `ANTHROPIC_API_KEY`). `GET /api/health` shows which provider is active.
 
 ## Deploy
 

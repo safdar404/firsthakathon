@@ -10,8 +10,8 @@ FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
     NAQSHA_DB=/data/naqsha.db FRONTEND_DIST=/app/frontend/dist PORT=8000
 WORKDIR /app/backend
-COPY backend/requirements.txt ./
-RUN pip install --no-cache-dir -r requirements.txt
+COPY requirements.txt /app/requirements.txt
+RUN pip install --no-cache-dir -r /app/requirements.txt
 COPY backend/ ./
 COPY --from=web /web/dist /app/frontend/dist
 RUN python -m app.samples.make_samples && mkdir -p /data
