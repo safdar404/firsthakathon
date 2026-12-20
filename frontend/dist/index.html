@@ -9,6 +9,13 @@
         var p = m ? m[0] : "";
         window.__NAQSHA_PREFIX__ = p;
         document.write('<base href="' + p + '/" />');
+        // Inside Streamlit Cloud's page: tell the host frame the app is ready so it is shown.
+        if (window.parent !== window) {
+          try {
+            window.parent.postMessage({ stCommVersion: 1, type: "GUEST_READY" }, "*");
+            window.parent.postMessage({ stCommVersion: 1, type: "SET_PAGE_TITLE", title: "NaqshaCheck AI" }, "*");
+          } catch (e) {}
+        }
       })();
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
