@@ -1,0 +1,174 @@
+# LDA residential rule pack — HACKATHON DEMO VALUES
+# Rules marked verified: true carry a value seen in a published LDA source (source_url).
+# Rules marked verified: false use placeholder values for the demo and MUST be replaced
+# with figures from the gazetted LDA Building & Zoning Regulations 2019 (as amended)
+# before any real use. The engine prints a warning on every report that uses them.
+id: lda-residential
+authority: LDA
+title: Lahore Development Authority, single-family residential
+regulation: LDA Building and Zoning Regulations 2019 (as amended)
+version: "2019.1-demo"
+effective_date: "2020-01-28"
+status: demo
+marla_sqft: 225
+bands:
+  - {id: B1, label: "Under 5 marla", min_marla: 0, max_marla: 5}
+  - {id: B2, label: "5 to under 10 marla", min_marla: 5, max_marla: 10}
+  - {id: B3, label: "10 marla to under 1 kanal", min_marla: 10, max_marla: 20}
+  - {id: B4, label: "1 kanal to under 2 kanal", min_marla: 20, max_marla: 40}
+rules:
+  - id: LDA-SIZE-01
+    title: Declared plot size matches the drawing
+    clause: "Application form vs. site plan"
+    metric: size_mismatch_ratio
+    op: "<="
+    limits: {B1: 0.05, B2: 0.05, B3: 0.05, B4: 0.05}
+    unit: ratio
+    tolerance: 0
+    severity: review
+    verified: true
+    rationale: "If the declared size and the drawn plot differ by more than 5%, the size band (and therefore every limit) may be wrong, so an officer must check."
+
+  - id: LDA-COV-01
+    title: Maximum ground coverage
+    clause: "LDA BZR 2019, Reg. 2.2.3"
+    metric: coverage_ratio
+    op: "<="
+    limits: {B1: 0.80, B2: 0.70, B3: 0.65, B4: 0.60}
+    unit: ratio
+    tolerance: 0.002
+    severity: mandatory
+    verified: false
+    verified_bands: [B1]
+    source_url: "https://lda.gop.pk/website/images/LDA_BR.pdf"
+    rationale: "Ground-floor built area divided by plot area."
+
+  - id: LDA-FAR-01
+    title: Maximum floor area ratio (FAR)
+    clause: "LDA BZR 2019, Reg. 2.2.3"
+    metric: far
+    op: "<="
+    limits: {B1: 1.8, B2: 2.0, B3: 2.2, B4: 2.4}
+    unit: ratio
+    tolerance: 0.005
+    severity: mandatory
+    verified: false
+    verified_bands: [B1]
+    source_url: "https://lda.gop.pk/website/images/LDA_BR.pdf"
+    rationale: "Total covered area on all floors divided by plot area."
+
+  - id: LDA-FRONT-01
+    title: Minimum front building line
+    clause: "LDA BZR 2019, mandatory open spaces (building line)"
+    metric: front_setback
+    op: ">="
+    limits: {B1: 5, B2: 7, B3: 10, B4: 15}
+    unit: ft
+    tolerance: 0.25
+    severity: mandatory
+    verified: false
+    rationale: "Distance from the front (road-side) plot boundary to the nearest part of the building."
+
+  - id: LDA-REAR-01
+    title: Minimum rear open space
+    clause: "LDA BZR 2019, mandatory open spaces (rear space)"
+    metric: rear_setback
+    op: ">="
+    limits: {B1: 4, B2: 5, B3: 7, B4: 10}
+    unit: ft
+    tolerance: 0.25
+    severity: mandatory
+    verified: false
+    rationale: "Distance from the rear plot boundary to the nearest part of the building."
+
+  - id: LDA-SIDE-01
+    title: Minimum side open space
+    clause: "LDA BZR 2019, mandatory open spaces (side space)"
+    metric: side_setback
+    op: ">="
+    limits: {B4: 5}
+    unit: ft
+    tolerance: 0.25
+    severity: mandatory
+    verified: false
+    rationale: "Required on both sides for larger plots only."
+
+  - id: LDA-HT-01
+    title: Maximum building height
+    clause: "LDA BZR 2019 (amended), height by plot size"
+    metric: height_ft
+    op: "<="
+    limits: {B1: 38, B2: 38, B3: 48, B4: 60}
+    unit: ft
+    tolerance: 0.25
+    severity: mandatory
+    verified: false
+    verified_bands: [B3]
+    source_url: "https://www.dawn.com/news/1504699"
+    rationale: "Crown of road to top of parapet. Must be annotated on the drawing (HEIGHT=...)."
+
+  - id: LDA-STOREY-01
+    title: Maximum number of storeys
+    clause: "LDA BZR 2019 (amended), height by plot size"
+    metric: storeys
+    op: "<="
+    limits: {B1: 3, B2: 3, B3: 4, B4: 4}
+    unit: count
+    tolerance: 0
+    severity: mandatory
+    verified: false
+    verified_bands: [B3]
+    source_url: "https://www.dawn.com/news/1504699"
+    rationale: "Ground plus upper floors."
+
+  - id: LDA-ROOM-AREA-01
+    title: Minimum habitable room area
+    clause: "LDA BZR 2019, room standards"
+    metric: room_area
+    applies_to: [bedroom, drawing, lounge, dining]
+    op: ">="
+    limits: {B1: 80, B2: 80, B3: 80, B4: 80}
+    unit: sqft
+    tolerance: 0.5
+    severity: mandatory
+    verified: false
+    rationale: "Floor area of each habitable room."
+
+  - id: LDA-ROOM-WIDTH-01
+    title: Minimum habitable room width
+    clause: "LDA BZR 2019, room standards"
+    metric: room_min_width
+    applies_to: [bedroom, drawing, lounge, dining]
+    op: ">="
+    limits: {B1: 8, B2: 8, B3: 8, B4: 8}
+    unit: ft
+    tolerance: 0.25
+    severity: mandatory
+    verified: false
+    rationale: "Shorter side of each habitable room."
+
+  - id: LDA-KITCHEN-01
+    title: Minimum kitchen area
+    clause: "LDA BZR 2019, room standards"
+    metric: room_area
+    applies_to: [kitchen]
+    op: ">="
+    limits: {B1: 40, B2: 40, B3: 40, B4: 40}
+    unit: sqft
+    tolerance: 0.5
+    severity: mandatory
+    verified: false
+    rationale: "Floor area of each kitchen."
+
+  - id: LDA-VENT-01
+    title: Habitable rooms need a window
+    clause: "LDA BZR 2019, light and ventilation"
+    metric: room_windows
+    applies_to: [bedroom, drawing, lounge, dining]
+    op: ">="
+    limits: {B1: 1, B2: 1, B3: 1, B4: 1}
+    unit: count
+    tolerance: 0
+    severity: mandatory
+    verified: false
+    rationale: "At least one window opening on the room boundary."

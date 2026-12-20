@@ -1,0 +1,72 @@
+@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource/unbounded/500.css";
+@import "@fontsource/unbounded/700.css";
+@import "@fontsource/noto-nastaliq-urdu/400.css";
+@import "@fontsource/noto-nastaliq-urdu/600.css";
+@import "leaflet/dist/leaflet.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { background: #0B1530; color: #EAF0FF; color-scheme: dark; font-feature-settings: "tnum" 1; }
+  body { font-family: "Archivo Variable", system-ui, sans-serif; font-variation-settings: "wdth" 100; -webkit-font-smoothing: antialiased; }
+  h1 { font-family: "Unbounded", sans-serif; font-weight: 700; letter-spacing: -0.02em; }
+  h2, h3 { font-variation-settings: "wdth" 88; letter-spacing: -0.005em; }
+  :focus-visible { outline: 2px solid #2EC4B6; outline-offset: 2px; border-radius: 3px; }
+  ::selection { background: #1B2B68; }
+}
+
+@layer components {
+  .display { font-family: "Unbounded", sans-serif; letter-spacing: -0.02em; }
+  .narrow { font-variation-settings: "wdth" 72; }
+  .wide { font-variation-settings: "wdth" 112; }
+  .btn { @apply inline-flex items-center gap-2 rounded-[4px] px-3.5 py-2 text-sm font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed; }
+  .btn-ink { @apply btn bg-kashi text-film hover:bg-[#5ADBCF]; }
+  .btn-line { @apply btn border border-rule bg-sheet text-ink hover:border-kashi hover:text-kashi; }
+  .btn-red { @apply btn bg-red text-white hover:bg-[#ff6b71]; }
+  .btn-stamp { @apply btn bg-kashi text-film hover:bg-[#5ADBCF]; }
+  .field { @apply block w-full rounded-[4px] border border-rule bg-film px-3 py-2 text-sm text-ink placeholder:text-ink-faint focus:border-kashi focus:outline-none focus:ring-2 focus:ring-kashi/25; }
+  .label { @apply mb-1 block text-xs font-medium text-ink-soft; }
+  .panel { @apply border border-rule bg-sheet; }
+  .urdu { font-family: "Noto Nastaliq Urdu", serif; direction: rtl; line-height: 2.3; }
+}
+
+/* drafting paper for the plan: a light sheet lying on the dark desk */
+.sheet-grid {
+  background-color: #F5F6F1;
+  background-image: linear-gradient(#E4E9EC 1px, transparent 1px), linear-gradient(90deg, #E4E9EC 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* girih: an eight-point star lattice from Lahore's tilework, used as quiet texture */
+.girih {
+  background-color: #0B1530;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%232EC4B6' stroke-opacity='.09' stroke-width='1'%3E%3Crect x='21' y='21' width='30' height='30'/%3E%3Crect x='21' y='21' width='30' height='30' transform='rotate(45 36 36)'/%3E%3Cpath d='M0 36h15M57 36h15M36 0v15M36 57v15'/%3E%3Ccircle cx='36' cy='36' r='6'/%3E%3C/g%3E%3C/svg%3E");
+}
+.desk-grid {
+  background-color: #0E1A3C;
+  background-image: linear-gradient(rgba(46,196,182,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(46,196,182,.07) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.leaflet-container { background: #0B1530; font-family: inherit; }
+.leaflet-control-attribution { background: rgba(11,21,48,.75) !important; color: #A3B3DA !important; font-size: 10px; }
+.leaflet-control-attribution a { color: #7D97FF !important; }
+.leaflet-bar a { background: #111E44 !important; color: #EAF0FF !important; border-color: #26386F !important; }
+
+@keyframes stamp-in {
+  0% { transform: scale(1.8) rotate(-14deg); opacity: 0; }
+  60% { transform: scale(0.94) rotate(-8deg); opacity: 1; }
+  100% { transform: scale(1) rotate(-8deg); opacity: 1; }
+}
+.stamp-in { animation: stamp-in 420ms cubic-bezier(.2,.8,.2,1) both; }
+@keyframes pulse-dot { 0%,100% { opacity: 1 } 50% { opacity: .25 } }
+.pulse-dot { animation: pulse-dot 1s ease-in-out infinite; }
+@keyframes feed-in { from { background: rgba(46,196,182,.14); } to { background: transparent; } }
+.feed-in { animation: feed-in 1.6s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .stamp-in, .pulse-dot, .feed-in { animation: none; }
+  * { transition: none !important; }
+}

@@ -1,0 +1,34 @@
+[
+  {
+    "id": "lda-10-marla-rear-and-coverage",
+    "title": "10 marla \u00b7 rear space and coverage",
+    "description": "35 \u00d7 65 ft plot. The rear wall is 5 ft from the boundary and the ground floor covers about 77% of the plot. The suggested fix moves the rear wall in.",
+    "authority": "LDA",
+    "declared_marla": 10,
+    "expected": "NON_COMPLIANT"
+  },
+  {
+    "id": "lda-5-marla-compliant",
+    "title": "5 marla \u00b7 compliant",
+    "description": "25 \u00d7 45 ft plot. A typical double-storey house that meets every rule in the demo pack.",
+    "authority": "LDA",
+    "declared_marla": 5,
+    "expected": "COMPLIANT"
+  },
+  {
+    "id": "lda-1-kanal-height-missing",
+    "title": "1 kanal \u00b7 height not annotated",
+    "description": "50 \u00d7 90 ft plot that meets the setback and coverage rules, but the drawing does not state the building height. It goes to an officer.",
+    "authority": "LDA",
+    "declared_marla": 20,
+    "expected": "NEEDS_OFFICER_REVIEW"
+  },
+  {
+    "id": "lda-10-marla-room-issues",
+    "title": "10 marla \u00b7 room problems",
+    "description": "Setbacks and coverage pass, but one bedroom is 7 ft wide, another has no window and the kitchen is too small. These need a redesign.",
+    "authority": "LDA",
+    "declared_marla": 10,
+    "expected": "NON_COMPLIANT"
+  }
+]
