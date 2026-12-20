@@ -17,13 +17,26 @@ class LLMUnavailable(RuntimeError):
     pass
 
 
+def anthropic_key() -> str:
+    """Anthropic key; also accepted if an sk-ant- key was pasted into OPENAI_API_KEY by mistake."""
+    k = (os.getenv("ANTHROPIC_API_KEY") or "").strip()
+    if not k and (os.getenv("OPENAI_API_KEY") or "").strip().startswith("sk-ant-"):
+        k = os.environ["OPENAI_API_KEY"].strip()
+    return k
+
+
+def openai_key() -> str:
+    k = (os.getenv("OPENAI_API_KEY") or "").strip()
+    return "" if k.startswith("sk-ant-") else k
+
+
 def provider() -> str:
-    p = os.getenv("LLM_PROVIDER", "").lower()
+    p = (os.getenv("LLM_PROVIDER") or "").strip().lower()
     if p:
         return p
-    if os.getenv("ANTHROPIC_API_KEY"):
+    if anthropic_key():
         return "anthropic"
-    if os.getenv("OPENAI_API_KEY"):
+    if openai_key():
         return "openai"
     return "none"
 
@@ -45,7 +58,7 @@ def complete(system: str, user: str, max_tokens: int = 900, temperature: float =
             r = httpx.post(
                 "https://api.anthropic.com/v1/messages",
                 headers={
-                    "x-api-key": os.environ["ANTHROPIC_API_KEY"],
+                    "x-api-key": anthropic_key(),
                     "anthropic-version": "2023-06-01",
                     "content-type": "application/json",
                 },
@@ -64,7 +77,7 @@ def complete(system: str, user: str, max_tokens: int = 900, temperature: float =
             base = os.getenv("OPENAI_BASE_URL") or "https://api.openai.com/v1"
             r = httpx.post(
                 f"{base}/chat/completions",
-                headers={"Authorization": f"Bearer {os.environ['OPENAI_API_KEY']}"},
+                headers={"Authorization": f"Bearer {openai_key()}"},
                 json={
                     "model": model_name(),
                     "max_tokens": max_tokens,

@@ -5,3 +5,8 @@ __pycache__/
 .pytest_cache/
 backend/data/
 .env
+.venv/
+venv/
+.vscode/*
+!.vscode/launch.json
+!.vscode/settings.json

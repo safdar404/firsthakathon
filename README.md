@@ -50,6 +50,13 @@ cp .env.example .env        # optional: add ANTHROPIC_API_KEY or OPENAI_API_KEY 
 docker compose up --build   # open http://localhost:8000
 ```
 
+**VS Code (Windows):** open the project folder, then in the terminal:
+```powershell
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+Copy `.env.example` to `.env` and paste your key after `ANTHROPIC_API_KEY=`. Press **F5 → Run NaqshaCheck** (the main file is `run.py`) and open http://localhost:8000/docs. For the full UI, build it once: `cd frontend; npm install; npm run build`, then press F5 again.
+
 **Development (hot reload):**
 ```bash
 # terminal 1
