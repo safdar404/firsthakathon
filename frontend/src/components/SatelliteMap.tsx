@@ -22,7 +22,7 @@ const PAKISTAN: L.LatLngExpression = [30.6, 70.5];
 
 const pinIcon = L.divIcon({
   className: "",
-  html: `<div style="width:22px;height:22px;border-radius:50% 50% 50% 0;background:#2EC4B6;transform:rotate(-45deg);border:2px solid #0B1530;box-shadow:0 0 0 4px rgba(46,196,182,.35)"></div>`,
+  html: `<div style="width:22px;height:22px;border-radius:50% 50% 50% 0;background:#2FD08A;transform:rotate(-45deg);border:2px solid #06160F;box-shadow:0 0 0 4px rgba(47,208,138,.35)"></div>`,
   iconSize: [22, 22],
   iconAnchor: [11, 22],
 });
@@ -106,15 +106,15 @@ export default function SatelliteMap({ site, plan, findings = [], fixedPlan, pic
     const ll = (poly: Pt[]) => poly.map(P);
     L.polygon(ll(plan.plot), { color: "#FFFFFF", weight: 2, dashArray: "10 4 2 4", fill: false }).addTo(g);
     const gf = plan.floors.find((f) => f.level === 0);
-    if (gf) L.polygon(ll(gf.polygon), { color: "#2EC4B6", weight: 2, fillColor: "#2EC4B6", fillOpacity: 0.25 }).addTo(g);
-    plan.rooms.filter((r) => r.level === 0).forEach((r) => L.polygon(ll(r.polygon), { color: "#9DB0FF", weight: 1, fill: false, opacity: 0.8 }).bindTooltip(r.name, { sticky: true }).addTo(g));
+    if (gf) L.polygon(ll(gf.polygon), { color: "#2FD08A", weight: 2, fillColor: "#2FD08A", fillOpacity: 0.25 }).addTo(g);
+    plan.rooms.filter((r) => r.level === 0).forEach((r) => L.polygon(ll(r.polygon), { color: "#B5D8FF", weight: 1, fill: false, opacity: 0.8 }).bindTooltip(r.name, { sticky: true }).addTo(g));
     if (plan.road && plan.road.length > 1) L.polyline(plan.road.map(P), { color: "#F5A524", weight: 3, dashArray: "6 6" }).bindTooltip("Road side on the drawing").addTo(g);
     findings.filter((f) => f.status !== "PASS" && (f.level ?? 0) === 0).forEach((f) =>
       f.highlight?.forEach((poly) => L.polygon(ll(poly), { color: f.status === "FAIL" ? "#F2545B" : "#F5A524", weight: 2, fillOpacity: 0.3 }).bindTooltip(f.title).addTo(g)),
     );
     if (showFixed && fixedPlan) {
       const ff = fixedPlan.floors.find((f) => f.level === 0);
-      if (ff) L.polygon(ll(ff.polygon), { color: "#5ADBCF", weight: 2.5, dashArray: "6 5", fill: false }).bindTooltip("Footprint after suggested fix").addTo(g);
+      if (ff) L.polygon(ll(ff.polygon), { color: "#5EE0A5", weight: 2.5, dashArray: "6 5", fill: false }).bindTooltip("Footprint after suggested fix").addTo(g);
     }
     const key = `plan:${site.lat.toFixed(4)},${site.lng.toFixed(4)}`;
     if (fitted.current !== key && map.current) {

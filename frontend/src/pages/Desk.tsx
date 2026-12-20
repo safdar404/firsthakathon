@@ -50,8 +50,8 @@ export default function Desk() {
     <div>
       {/* hero: the activity globe */}
       <section className="girih relative overflow-hidden border-b border-rule">
-        <div className="pointer-events-none absolute -right-40 -top-40 h-[640px] w-[640px] rounded-full" style={{ background: "radial-gradient(closest-side, rgba(46,196,182,.16), transparent)" }} />
-        <div className="relative grid items-center gap-6 px-6 py-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,600px)] lg:px-10 lg:py-6">
+        <div className="pointer-events-none absolute -right-40 -top-40 h-[640px] w-[640px] rounded-full" style={{ background: "radial-gradient(closest-side, rgba(47,208,138,.16), transparent)" }} />
+        <div className="relative grid items-center gap-6 px-6 py-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] lg:px-10 lg:py-6">
           <div className="max-w-xl">
             <p className="text-sm font-semibold text-kashi">Building-plan pre-scrutiny for Pakistan</p>
             <h1 className="mt-3 text-[32px] leading-[1.1] sm:text-[40px]">Check a house plan against the bye‑laws in seconds.</h1>
@@ -87,9 +87,9 @@ export default function Desk() {
             )}
           </div>
           <div className="relative">
-            <Globe points={act?.points ?? []} />
+            <Globe points={act?.points ?? []} onOpen={(id) => nav(`/submissions/${id}`)} />
             <p className="mt-1 text-center text-xs text-ink-faint">
-              {act?.points.length ? `${act.points.length} sites checked · each pulse is an application, lines run to the processing hub in Lahore` : "Each checked site will pulse here. Drag to turn the globe."}
+              {act?.points.length ? `${act.points.length} sites checked · click a pulse to open it · drag, scroll or use the buttons to explore` : "Each checked site will pulse here. Drag to turn, scroll to zoom, click to explore."}
             </p>
           </div>
         </div>

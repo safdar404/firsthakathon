@@ -21,9 +21,9 @@ const NAV = [
 function Mark() {
   return (
     <svg viewBox="0 0 32 32" className="h-7 w-7" aria-hidden>
-      <rect width="32" height="32" rx="5" fill="#1B2A3A" />
-      <path d="M8 24V8h16v16H8z" fill="none" stroke="#9DB8DA" strokeWidth="1.8" />
-      <path d="M8 18h10V8" fill="none" stroke="#9DB8DA" strokeWidth="1.8" />
+      <rect width="32" height="32" rx="5" fill="#0E3A26" />
+      <path d="M8 24V8h16v16H8z" fill="none" stroke="#8FE3B8" strokeWidth="1.8" />
+      <path d="M8 18h10V8" fill="none" stroke="#8FE3B8" strokeWidth="1.8" />
       <circle cx="22" cy="22" r="4.5" fill="#C8312B" />
     </svg>
   );

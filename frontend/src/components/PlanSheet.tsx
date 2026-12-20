@@ -118,7 +118,7 @@ export default function PlanSheet({ plan, findings, numbers, selected, onSelect,
           ))}
           {fixedPlan && (
             <label className="flex cursor-pointer items-center gap-1.5 font-semibold text-stamp">
-              <input type="checkbox" checked={layers.fixed} onChange={() => toggle("fixed")} className="accent-[#2EC4B6]" /> Suggested fix
+              <input type="checkbox" checked={layers.fixed} onChange={() => toggle("fixed")} className="accent-[#2FD08A]" /> Suggested fix
             </label>
           )}
         </div>}
@@ -134,7 +134,7 @@ export default function PlanSheet({ plan, findings, numbers, selected, onSelect,
             {draft ? (
               <>
                 <label className="flex items-center gap-2"><RotateCw size={13} />Rotate drawing
-                  <input type="range" min={0} max={359} value={Math.round(draft.rotation)} onChange={(e) => setDraft({ ...draft, rotation: +e.target.value })} className="w-32 accent-[#2EC4B6]" aria-label="Rotate drawing on the map" />
+                  <input type="range" min={0} max={359} value={Math.round(draft.rotation)} onChange={(e) => setDraft({ ...draft, rotation: +e.target.value })} className="w-32 accent-[#2FD08A]" aria-label="Rotate drawing on the map" />
                   <span className="w-9 text-ink">{Math.round(draft.rotation)}°</span>
                 </label>
                 {onSaveSite && <button onClick={save} disabled={!dirty || saving} className="btn-ink px-2.5 py-1 text-xs"><Save size={13} />Save alignment</button>}
@@ -254,7 +254,7 @@ export default function PlanSheet({ plan, findings, numbers, selected, onSelect,
 
         {decision && (
           <div className="pointer-events-none absolute left-6 top-6">
-            <div className={`stamp-in flex h-36 w-36 flex-col items-center justify-center rounded-full border-[3px] text-center ${decision.decision === "approve" ? "border-[#13897F] text-[#13897F]" : "border-[#C8312B] text-[#C8312B]"}`} style={{ background: "rgba(251,252,250,.82)" }}>
+            <div className={`stamp-in flex h-36 w-36 flex-col items-center justify-center rounded-full border-[3px] text-center ${decision.decision === "approve" ? "border-[#1E7A4A] text-[#1E7A4A]" : "border-[#C8312B] text-[#C8312B]"}`} style={{ background: "rgba(251,252,250,.82)" }}>
               <div className="rounded-full border px-3 py-0.5 text-[10px] font-semibold wide" style={{ borderColor: "currentColor" }}>{titleBlock.pack.split(" ")[0]}</div>
               <div className="mt-1 text-xl font-black leading-none wide">{decision.decision === "approve" ? "APPROVED" : "RETURNED"}</div>
               <div className="mt-1 max-w-[110px] truncate text-[10px] font-semibold">{decision.officer}</div>
